@@ -2495,12 +2495,3 @@ a.appbar__title { text-decoration: none; }
 /* 画面の下に一瞬出す知らせ */
 .toast { position: fixed; left: 50%; bottom: 76px; transform: translate(-50%, 12px); z-index: 90; max-width: min(92vw, 420px); padding: 10px 16px; border-radius: 10px; background: rgba(20, 30, 50, .94); color: #ffffff; font-size: 13px; font-weight: 700; line-height: 1.5; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; text-align: center; }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
-
-/* データの引き継ぎ */
-.slots-tools { margin: 4px 0 10px; text-align: center; font-size: 12.5px; }
-.transfer__code { font-family: ui-monospace, Menlo, monospace; font-size: 11px; word-break: break-all; width: 100%; box-sizing: border-box; }
-
-/* iPhoneアプリ版の案内（app-promo.js。URLを入れるまで出ない）。広告に見えない、控えめな見た目 */
-.app-promo { margin: 8px 0 10px; padding: 10px 12px; border: 1px solid var(--line, #cfd6dd); border-radius: 10px; background: color-mix(in srgb, var(--panel, #fff) 88%, var(--brand, #2459bd) 12%); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.app-promo__text { margin: 0; font-size: 12.5px; line-height: 1.6; }
-.app-promo__actions { display: flex; gap: 6px; }

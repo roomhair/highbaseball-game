@@ -1,0 +1,60 @@
+# iOSアプリが Xcode でコンパイルできるかだけを確かめる（署名なし・Apple のアカウント不要）。
+# app/ を変えて push したとき、または手動で動かす。
+# 署名・アップロード・実機での動作は、ここでは確かめられない（ios-testflight.yml で行う）。
+name: iOS compile check
+
+on:
+  push:
+    paths:
+      - 'app/**'
+      - 'highschool/**'
+      - '.github/workflows/ios-compile.yml'
+  workflow_dispatch:
+
+jobs:
+  compile:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 依存を入れる
+        working-directory: app
+        run: npm ci --no-audit --no-fund
+
+      - name: アプリ用の www を作り、iOS に同期する（テスト広告）
+        working-directory: app
+        run: |
+          npm run build:www
+          npx cap sync ios
+          node scripts/patch-ios.mjs
+
+      - name: 実機向け（Release）にコンパイル（署名なし）
+        working-directory: app/ios/App
+        run: |
+          xcodebuild build \
+            -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tail -n 80
+          exit ${PIPESTATUS[0]}
+
+      - name: できたアプリの中身を確かめる
+        run: |
+          APP=$(find "$RUNNER_TEMP/dd" -name 'App.app' -type d | head -1)
+          echo "$APP"
+          test -n "$APP"
+          test -f "$APP/public/index.html"
+          /usr/libexec/PlistBuddy -c 'Print :GADApplicationIdentifier' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :NSUserTrackingUsageDescription' "$APP/Info.plist"
+          if grep -rl 'googlesyndication\|rakuten' "$APP/public"; then echo "ブラウザ版の広告が残っている"; exit 1; fi
+          du -sh "$APP"
