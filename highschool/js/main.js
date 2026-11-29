@@ -1751,6 +1751,7 @@ const Game = (() => {
     const on = (id, fn) => { const n = UI.el(id); if (n) n.addEventListener('click', fn); };
 
     on('btn-home', () => { save(); showTopButtons(); UI.show('screen-top'); });
+    on('btn-transfer', () => Transfer.open({ refresh: showTopButtons }));
     /* 右上の歯車: 押すと「設定」と「info」を選べるメニューが開く */
     const menu = UI.el('appmenu'), menuBtn = UI.el('btn-menu');
     const closeMenu = () => { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); };
