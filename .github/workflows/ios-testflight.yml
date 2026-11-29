@@ -1,0 +1,100 @@
+# iOSアプリをビルドして、App Store Connect（TestFlight）へアップロードする。手動で実行する（Actions → Run workflow）。
+#
+# ★ このワークフローは、リポジトリ側では実行していません（Apple の認証情報が無いため）。
+#   docs/ios/USER-TASKS.md の「Apple・AdMob 側の準備」を終えて、下の Secrets を登録してから動かします。
+#   最初は失敗することがあります。ログを見て直す前提です（docs/ios/TEST-REPORT.md 参照）。
+#
+# 必要な Secrets（Settings → Secrets and variables → Actions）
+#   APPLE_TEAM_ID        … Apple Developer の Team ID（10文字）
+#   ASC_KEY_ID           … App Store Connect API キーの Key ID
+#   ASC_ISSUER_ID        … 同 Issuer ID
+#   ASC_KEY_P8           … API キー（.p8 ファイルの中身そのまま）
+#   ADMOB_APP_ID         … AdMob の「アプリID」（ca-app-pub-…~…）
+#   本番広告のとき（production = true）だけ：
+#   ADMOB_BANNER_ID / ADMOB_INTERSTITIAL_ID … AdMob の広告ユニットID（ca-app-pub-…/…）
+#
+# 公開リポジトリなので、macOS の実行時間は無料枠の対象（非公開だと有料）。
+name: iOS TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      production:
+        description: '本番広告でビルドする（App Store 提出用）。false ならテスト広告（TestFlight の確認用）'
+        type: boolean
+        default: false
+      marketing_version:
+        description: 'アプリのバージョン（例 1.0.0）'
+        default: '1.0.0'
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 依存を入れる
+        working-directory: app
+        run: npm ci --no-audit --no-fund
+
+      - name: アプリ用の www を作る
+        working-directory: app
+        env:
+          HS_ADS_MODE: ${{ inputs.production && 'prod' || 'test' }}
+          HS_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
+          HS_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
+        run: |
+          npm run build:www
+          npx cap sync ios
+          ADMOB_APP_ID="${{ secrets.ADMOB_APP_ID }}" node scripts/patch-ios.mjs
+
+      - name: App Store Connect の API キーを置く
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo "${{ secrets.ASC_KEY_P8 }}" > ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8
+
+      - name: アーカイブ
+        working-directory: app/ios/App
+        run: |
+          xcodebuild archive \
+            -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
+            -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" \
+            -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}" \
+            DEVELOPMENT_TEAM="${{ secrets.APPLE_TEAM_ID }}" \
+            MARKETING_VERSION="${{ inputs.marketing_version }}" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}"
+
+      - name: 書き出し＋アップロード（TestFlight）
+        working-directory: app/ios/App
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${{ secrets.APPLE_TEAM_ID }}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
+            -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" \
+            -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}"

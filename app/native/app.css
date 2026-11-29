@@ -1,0 +1,24 @@
+/* ==================================================
+   強奪高校野球 iOSアプリ専用の見た目（ブラウザ版には読み込まれない）
+   ・ノッチ・ホームバー（Safe Area）に重ならないようにする
+   ・広告バナーのぶんだけ、下に余白を取る（--ad-h は bridge.js が入れる）
+   ・ゲームとして不要な、拡大・引っ張り・長押しのメニューを止める
+   ================================================== */
+html.is-app, html.is-app body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+html.is-app body {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none; user-select: none;
+  touch-action: manipulation;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ad-h, 0px));
+}
+html.is-app input, html.is-app textarea { -webkit-user-select: text; user-select: text; }
+/* 上のバー：ステータスバー（時刻・電波）と重ならないように */
+html.is-app .appbar { padding-top: env(safe-area-inset-top, 0px); }
+html.is-app .container { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+/* ダイアログ・月の成果の「次へ」など、画面に固定した部品も安全領域の内側へ */
+html.is-app #screen-month .month-next { top: calc(66px + env(safe-area-inset-top, 0px)); }
+html.is-app .clockbadge { top: calc(62px + env(safe-area-inset-top, 0px)); }
+html.is-app .toast { bottom: calc(76px + var(--ad-h, 0px)); }
+html.is-app .modal__panel { margin-bottom: calc(var(--ad-h, 0px)); }
+/* 「ブラウザ版の案内」は、アプリの中では出さない */
+html.is-app .app-promo { display: none !important; }

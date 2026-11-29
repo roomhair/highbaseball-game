@@ -19,3 +19,30 @@ jobs:
 
       - name: JavaScript syntax
         run: for f in highschool/js/*.js; do node --check "$f" || exit 1; done
+
+  # iOS アプリ（app/）の、組み立てと橋渡しの自動テスト。ブラウザ版（highschool/）を壊していないか・
+  # アプリに外部広告が混ざっていないかも、ここで分かる。
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 依存を入れる
+        working-directory: app
+        run: npm ci --no-audit --no-fund
+      - name: ブラウザを入れる（テスト用）
+        working-directory: app
+        run: npx playwright install --with-deps chromium
+      - name: アプリ用の www を作る（外部広告が混ざっていればここで止まる）
+        working-directory: app
+        run: npm run build:www
+      - name: 橋渡し（広告・中断復帰）のテスト
+        working-directory: app
+        run: npm run test:bridge
+      - name: iOS の設定ファイルが整っているか
+        working-directory: app
+        run: |
+          node scripts/patch-ios.mjs
+          git diff --exit-code -- ios/App/App/Info.plist ios/App/App.xcodeproj/project.pbxproj

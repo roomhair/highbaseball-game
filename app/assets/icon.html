@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#0b1d46}
+  #icon{width:1024px;height:1024px;position:relative;overflow:hidden;
+    background:radial-gradient(ellipse at 30% 10%,#2f5fb8 0%,#17356f 45%,#0b1d46 100%)}
+  /* 斜めの光の筋（スピード感） */
+  #icon::before{content:"";position:absolute;inset:-20%;background:repeating-linear-gradient(112deg,rgba(255,255,255,.07) 0 26px,transparent 26px 70px)}
+  .kan{position:absolute;left:0;right:0;top:92px;text-align:center;font-family:"Noto Sans CJK JP","Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
+    font-weight:900;font-size:640px;line-height:1;color:#fff;transform:skewX(-8deg);
+    text-shadow:0 14px 0 #0b1d46,0 0 0 #fff,18px 24px 40px rgba(0,0,0,.45);letter-spacing:-8px}
+  .ball{position:absolute;left:318px;top:640px;width:230px;height:230px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff 0%,#f1f3f7 60%,#d5dae3 100%);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+  .ball::before,.ball::after{content:"";position:absolute;top:12%;bottom:12%;width:38%;border:7px dashed #d23b3b;border-radius:50%}
+  .ball::before{left:-14%;border-left-color:transparent;border-bottom-color:transparent;transform:rotate(-18deg)}
+  .ball::after{right:-14%;border-right-color:transparent;border-top-color:transparent;transform:rotate(-18deg)}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(180deg,#e8b923,#c98f0b)}
+  .bar::after{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:#fff6c9;opacity:.8}
+</style>
+<div id="icon"><div class="kan">部</div><div class="ball"></div><div class="bar"></div></div>
