@@ -43,6 +43,9 @@ const Storage = {
      ふだんの記録を壊さないため */
   testMode: false,
 
+  /* いま遊んでいるデータの番号（プロ入りした選手の記録は、データごとに分けて持つ） */
+  active: null,
+
   /* データごとの、このタブが最後に読んだ・書いた時刻。別のタブに追い越されたかの判定に使う */
   stamp: {},
 
@@ -189,6 +192,7 @@ const Storage = {
   remove(slot) {
     if (this.testMode) return;
     try { LS.removeItem(this.key(slot)); LS.removeItem(this.atKey(slot)); } catch (e) { /* 何もしない */ }
+    try { localStorage.removeItem(this.prosKey(slot)); } catch (e) { /* 何もしない */ }       // そのデータのプロ入りした選手の記録も消える
     delete this.stamp[slot];
     if (typeof Cloud !== 'undefined') Cloud.wipe(slot);
   },
@@ -203,20 +207,68 @@ const Storage = {
     return base;
   },
 
-  /** プロ入りした選手の記録。ゲームを最初からやり直しても残す（別の鍵）。
-      選手は能力・通算成績・活躍シーンまで丸ごと保存する */
-  loadPros() {
+  /* ---------- プロ入りした選手の記録（データごと） ----------
+     データ1〜3それぞれに別の鍵（highschool-pros.1 など）で持つ。
+     そのデータを削除する・上書きして始め直すと、記録も一緒に消える。
+     選手は能力・通算成績・活躍シーンまで丸ごと保存する */
+  prosKey(slot) { return 'highschool-pros.' + slot; },
+
+  loadPros(slot) {
     if (this.testMode) return [];
+    const n = slot || this.active;
+    if (!n) return [];
     try {
-      const raw = localStorage.getItem('highschool-pros');
+      const raw = localStorage.getItem(this.prosKey(n));
       const list = raw ? JSON.parse(raw) : [];
       return Array.isArray(list) ? list : [];
     } catch (e) { return []; }
   },
 
-  savePros(list) {
+  savePros(list, slot) {
     if (this.testMode) return;
-    try { localStorage.setItem('highschool-pros', JSON.stringify(list)); } catch (e) { /* 保存できなくても続けられる */ }
+    const n = slot || this.active;
+    if (!n) return;
+    try { localStorage.setItem(this.prosKey(n), JSON.stringify(list)); } catch (e) { /* 保存できなくても続けられる */ }
+  },
+
+  /** データをほかの番号へ保存したとき、プロ入りした選手の記録も一緒に写す */
+  copyPros(from, to) {
+    if (this.testMode || !from || !to || from === to) return;
+    try {
+      const raw = localStorage.getItem(this.prosKey(from));
+      if (raw) localStorage.setItem(this.prosKey(to), raw); else localStorage.removeItem(this.prosKey(to));
+    } catch (e) { /* 写せなくても続けられる */ }
+  },
+
+  /** データごとに分ける前は、全部のプロ入りした選手が1つの鍵（highschool-pros）に入っていた。
+      一度だけ、その選手が属していたデータ（ゲームの gid が同じもの）へ振り分ける。
+      どのデータにも当てはまらない記録（古い記録）は、いちばん若い番号の既存のデータに入れる */
+  migrateOldPros() {
+    if (this.testMode) return;
+    try {
+      const raw = localStorage.getItem('highschool-pros');
+      if (raw == null) return;
+      const list = JSON.parse(raw);
+      const gids = {};
+      let firstExisting = 0;
+      for (let n = 1; n <= CONFIG.SLOTS; n++) {
+        const r = this.rawGet(n);
+        if (!r) continue;
+        if (!firstExisting) firstExisting = n;
+        try { const d = JSON.parse(r).d; if (d && d.gid) gids[d.gid] = n; } catch (e) { /* 壊れていれば飛ばす */ }
+      }
+      const per = {};
+      (Array.isArray(list) ? list : []).forEach((x) => {
+        const n = (x && x.gid && gids[x.gid]) || firstExisting;
+        if (!n) return;
+        (per[n] = per[n] || []).push(x);
+      });
+      Object.keys(per).forEach((n) => {
+        const cur = this.loadPros(+n);
+        localStorage.setItem(this.prosKey(+n), JSON.stringify(cur.concat(per[n])));
+      });
+      localStorage.removeItem('highschool-pros');
+    } catch (e) { /* 移せなければ、元の記録は消さずに残す */ }
   },
 
   saveSettings(settings) {

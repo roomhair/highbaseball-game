@@ -65,6 +65,7 @@ const Game = (() => {
      「続きから」が出てしまうため（サッカー部のときは team が無いので別に見る） */
   /* いま遊んでいるデータの番号（1〜3）。まだ決まっていなければ null（保存しない） */
   let slot = null;
+  function setSlot(n) { slot = n; Storage.active = n; }
   let conflictAsked = false;     // 別のタブに追い越されたことを、もう聞いたか
   let failNotedAt = 0;           // 保存に失敗したことを、最後に知らせた時刻
 
@@ -1590,7 +1591,7 @@ const Game = (() => {
       yes: '削除して最初から',
     }, () => {
       if (slot) Storage.remove(slot);
-      slot = null;
+      setSlot(null);
       state = fresh(); pendingMonth = null;
       applySettings();
       showTopButtons();
@@ -1605,13 +1606,13 @@ const Game = (() => {
       load(n) {
         const s = Storage.load(n);
         if (!s) { UI.toast('データ' + n + 'を読み込めませんでした'); return; }
-        slot = n; conflictAsked = false;
+        setSlot(n); conflictAsked = false;
         resume(s);
       },
       fresh(n, used) {
         const go = () => {
           if (used) Storage.remove(n);
-          slot = n; conflictAsked = false;
+          setSlot(n); conflictAsked = false;
           Storage.claim(n);
           start();
         };
@@ -1629,7 +1630,7 @@ const Game = (() => {
           yes: '削除する',
         }, () => {
           Storage.remove(n);
-          if (slot === n) slot = null;
+          if (slot === n) setSlot(null);
           UI.toast('データ' + n + 'を削除しました');
           showTopButtons();
         });
@@ -1647,7 +1648,8 @@ const Game = (() => {
           Storage.claim(n);
           const r = Storage.save(n, state);
           if (r === true) {
-            slot = n; conflictAsked = false;
+            Storage.copyPros(slot, n);          // プロ入りした選手の記録も、保存先のデータに写す
+            setSlot(n); conflictAsked = false;
             UI.closeModal();
             UI.toast('データ' + n + 'に保存しました');
           } else UI.toast('保存できませんでした（ブラウザの保存領域を確認してください）');
@@ -1701,6 +1703,7 @@ const Game = (() => {
       startTest(testKind);
       return;
     }
+    Storage.migrateOldPros();      // データごとに分ける前の、プロ入りした選手の記録を振り分ける（一度だけ）
     applySettings();
     showTopButtons();
     restoreFromCloud();
