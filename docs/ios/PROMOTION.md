@@ -2,11 +2,11 @@
 
 **使うのは、App Store で正式に公開され、URL が決まってから。** 公開前に「公開しました」と書かない。
 
-## ブラウザ版に出す案内（実装済み・URLを入れるまで出ない）
+## ブラウザ版に出す案内（部品は用意済み・**ブラウザ版には、許可があるまで足していません**）
 * iPhone・iPad のブラウザでだけ、トップに小さな案内（閉じると30日は出ない）：
   「**iPhoneアプリ版を公開しました。** ホーム画面からいつでも遊べます。」＋ [App Storeで見る] [閉じる]
 * フッターに小さなリンク「iPhoneアプリ版」（全員向け）。
-* 有効にする方法：`highschool/js/app-promo.js` の `APP_STORE_URL` に URL を入れて、push（同期は毎朝／手動）。
+* 有効にする方法：許可をもらって `node app/scripts/apply-web-addons.mjs --target highschool` で足し、`highschool/js/app-promo.js` の `APP_STORE_URL` に URL を入れる。
 * 強制はしない。閉じられる。ブラウザ版は、いつも通り遊べる。
 
 ## X の投稿案（過剰に繰り返さない。1〜2週間に1回程度）

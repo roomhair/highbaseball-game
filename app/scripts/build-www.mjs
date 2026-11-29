@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { addAdBreak, addTransferHandler, addTransferHtml } from './lib/transforms.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appDir = path.resolve(here, '..');
@@ -41,12 +42,20 @@ walk(src, (p) => {
   copy(p, path.join(out, rel));
 });
 
+/* --- アプリ用に足す部品（ブラウザ版のファイルは触らず、コピーにだけ当てる） --- */
+{
+  const mainPath = path.join(out, 'js', 'main.js');
+  fs.writeFileSync(mainPath, addTransferHandler(addAdBreak(fs.readFileSync(mainPath, 'utf8'))));
+  copy(path.join(appDir, 'web-addons', 'transfer.js'), path.join(out, 'js', 'transfer.js'));
+}
+
 /* --- 共通ファイル（親フォルダにあるもの）--- */
 copy(path.join(repo, 'js', 'theme.js'), path.join(out, 'shared', 'theme.js'));
 copy(path.join(repo, 'fonts', 'archivo-var.woff2'), path.join(out, 'fonts', 'archivo-var.woff2'));
 copy(path.join(appDir, 'native', 'bridge.js'), path.join(out, 'native', 'bridge.js'));
 copy(path.join(appDir, 'native', 'ads-config.js'), path.join(out, 'native', 'ads-config.js'));
 copy(path.join(appDir, 'native', 'app.css'), path.join(out, 'native', 'app.css'));
+fs.appendFileSync(path.join(out, 'native', 'app.css'), '\n' + fs.readFileSync(path.join(appDir, 'web-addons', 'addons.css'), 'utf8'));
 
 /* --- 本番広告への切り替え（CI の本番ビルドだけ。リポジトリの設定は、いつもテスト広告のまま） ---
    HS_ADS_MODE=prod HS_BANNER_ID=ca-app-pub-…/… HS_INTERSTITIAL_ID=ca-app-pub-…/… node scripts/build-www.mjs */
@@ -80,6 +89,7 @@ must(html.length < before, 'AdSense のタグが見つかりません（ブラ�
 html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '');
 html = html.replace(/\s*<meta (property="og:|name="twitter:|name="robots"|name="description")[^>]*>/g, '');
 html = html.replace(/\s*<link rel="canonical"[^>]*>/g, '');
+html = addTransferHtml(html);
 // 共通ファイルの置き場所
 html = html.replace('<script src="../js/theme.js"></script>', '<script src="shared/theme.js"></script>');
 // 楽天・AdSense の広告（ads.js）は読み込まない。.ad-slot は hidden のまま何も出ない

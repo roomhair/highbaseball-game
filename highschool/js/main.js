@@ -63,16 +63,6 @@ const Game = (() => {
 
   /* チームが出来る前は保存しない。設定だけ触って戻ったときに
      「続きから」が出てしまうため（サッカー部のときは team が無いので別に見る） */
-  /** iOSアプリ版だけ、プレイヤーが操作を終えた区切り（試合の結果で「次へ」を押した直後など）で広告を挟む。
-      ブラウザ版には HSNative が無いので、何もせず、すぐ続きへ進む。広告の中身・頻度は app/native 側が決める */
-  function adBreak(kind, cont) {
-    const n = window.HSNative;
-    if (n && typeof n.adBreak === 'function') {
-      try { n.adBreak(kind, cont); return; } catch (e) { /* 広告で失敗しても、ゲームは続ける */ }
-    }
-    cont();
-  }
-
   /* いま遊んでいるデータの番号（1〜3）。まだ決まっていなければ null（保存しない） */
   let slot = null;
   function setSlot(n) { slot = n; Storage.active = n; }
@@ -1761,7 +1751,6 @@ const Game = (() => {
     const on = (id, fn) => { const n = UI.el(id); if (n) n.addEventListener('click', fn); };
 
     on('btn-home', () => { save(); showTopButtons(); UI.show('screen-top'); });
-    on('btn-transfer', () => Transfer.open({ refresh: showTopButtons }));
     /* 右上の歯車: 押すと「設定」と「info」を選べるメニューが開く */
     const menu = UI.el('appmenu'), menuBtn = UI.el('btn-menu');
     const closeMenu = () => { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); };
@@ -1833,10 +1822,10 @@ const Game = (() => {
       : UI.lineupEditor(state.team, () => { save(); Screens.pregame(state, { onChange: save }); })));
 
     on('btn-skip', () => GameScreen.skip());
-    on('btn-result-next', () => adBreak('game', () => (state.mode === 'soccer' ? soccerAfterResult() : afterResult())));
+    on('btn-result-next', () => (state.mode === 'soccer' ? soccerAfterResult() : afterResult()));
     on('btn-localwin-next', () => (state.mode === 'soccer' ? soccerStartTournament('national') : startTournament('national')));
     on('btn-celebrate-next', toVerdict);
-    on('btn-champion-next', () => adBreak('season', () => (state.mode === 'soccer' ? toSoccerOffseason() : toOffseason())));
+    on('btn-champion-next', () => (state.mode === 'soccer' ? toSoccerOffseason() : toOffseason()));
     on('btn-spring-result-next', () => (state.mode === 'soccer' ? soccerAfterSpringResult() : afterSpringResult()));
     /* 「特訓へ」ボタンは画面を描くたびに作り直されるので、画面側で受ける */
     const intro = UI.el('screen-trainintro');
