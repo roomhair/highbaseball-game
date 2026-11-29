@@ -63,7 +63,32 @@ const Game = (() => {
 
   /* チームが出来る前は保存しない。設定だけ触って戻ったときに
      「続きから」が出てしまうため（サッカー部のときは team が無いので別に見る） */
-  function save() { if (state && (state.team || state.mode === 'soccer')) Storage.save(state); }
+  /* いま遊んでいるデータの番号（1〜3）。まだ決まっていなければ null（保存しない） */
+  let slot = null;
+  let conflictAsked = false;     // 別のタブに追い越されたことを、もう聞いたか
+  let failNotedAt = 0;           // 保存に失敗したことを、最後に知らせた時刻
+
+  function save() {
+    if (!state || !slot || !(state.team || state.mode === 'soccer')) return;
+    const r = Storage.save(slot, state);
+    if (r === true) return;
+    if (r === 'conflict') {
+      /* 別のタブ・別の画面が、このデータをより新しく保存している。古いほうが上書きして過去に戻さない */
+      if (conflictAsked) return;
+      conflictAsked = true;
+      UI.confirmBox({
+        title: '別の画面で進められています',
+        body: 'このデータ（データ' + slot + '）は、別のタブや別の画面で、より新しく保存されています。このまま保存すると、そちらの進行は消えて、この画面の進行で上書きされます。上書きしない場合は、この画面を閉じて、開き直してください。',
+        yes: 'この画面の進行で上書き', no: '上書きしない', yesClass: 'btn--primary',
+      }, () => { Storage.claim(slot); conflictAsked = false; save(); });
+      return;
+    }
+    /* 保存できなかった（保存領域がいっぱい・保存が禁止されている）。気づけるように知らせる */
+    if (Date.now() - failNotedAt > 30000) {
+      failNotedAt = Date.now();
+      UI.toast('保存できませんでした。ブラウザの保存領域がいっぱいか、保存が禁止されています。右上の歯車の「セーブ」から、別のデータに保存してみてください。');
+    }
+  }
 
   /** 学校の格の内部スコアを動かす（勝敗・大会出場・プロ入りなどで呼ぶ）。
       ユーザーには見せない。範囲を超えないようにだけクランプする */
@@ -1561,10 +1586,11 @@ const Game = (() => {
   function resetAll() {
     UI.confirmBox({
       title: '最初からやり直す',
-      body: '保存されている記録がすべて削除されますが、よろしいですか？',
+      body: slot ? 'いまのデータ（データ' + slot + '）の記録が削除されますが、よろしいですか？' : '保存されている記録が削除されますが、よろしいですか？',
       yes: '削除して最初から',
     }, () => {
-      Storage.clear();
+      if (slot) Storage.remove(slot);
+      slot = null;
       state = fresh(); pendingMonth = null;
       applySettings();
       showTopButtons();
@@ -1572,13 +1598,69 @@ const Game = (() => {
     });
   }
 
-  /** トップのボタンの出し方。記録があるかどうかで変わる */
+  /** トップの「データ1〜3」を出す */
   function showTopButtons(note) {
-    const saved = Storage.load();
-    UI.el('btn-continue').hidden = !saved;
-    UI.el('btn-start').textContent = saved ? 'はじめから' : 'はじめる';
-    UI.el('top-note').textContent =
-      note || (saved ? '前回の続きが残っています。' : '');
+    const list = Storage.list();
+    Screens.slots(list, {
+      load(n) {
+        const s = Storage.load(n);
+        if (!s) { UI.toast('データ' + n + 'を読み込めませんでした'); return; }
+        slot = n; conflictAsked = false;
+        resume(s);
+      },
+      fresh(n, used) {
+        const go = () => {
+          if (used) Storage.remove(n);
+          slot = n; conflictAsked = false;
+          Storage.claim(n);
+          start();
+        };
+        if (!used) { go(); return; }
+        UI.confirmBox({
+          title: 'データ' + n + 'に上書き',
+          body: 'データ' + n + 'の記録は消えて、新しいゲームになります。よろしいですか？',
+          yes: '上書きして始める',
+        }, go);
+      },
+      remove(n) {
+        UI.confirmBox({
+          title: 'データ' + n + 'を削除',
+          body: 'データ' + n + 'の記録をすべて消します。元に戻せません。',
+          yes: '削除する',
+        }, () => {
+          Storage.remove(n);
+          if (slot === n) slot = null;
+          UI.toast('データ' + n + 'を削除しました');
+          showTopButtons();
+        });
+      },
+    });
+    UI.el('top-note').textContent = note || '';
+  }
+
+  /** 右上の歯車の「セーブ」。いまの進行を、データ1〜3のどれかに保存する（以後はそのデータで遊ぶ） */
+  function openSave() {
+    if (!state || !slot || !(state.team || state.mode === 'soccer')) { UI.toast('まだ保存するものがありません'); return; }
+    Screens.saveBox(slot, Storage.list(), {
+      pick(n, used) {
+        const doIt = () => {
+          Storage.claim(n);
+          const r = Storage.save(n, state);
+          if (r === true) {
+            slot = n; conflictAsked = false;
+            UI.closeModal();
+            UI.toast('データ' + n + 'に保存しました');
+          } else UI.toast('保存できませんでした（ブラウザの保存領域を確認してください）');
+        };
+        if (n !== slot && used) {
+          UI.confirmBox({
+            title: 'データ' + n + 'に上書き',
+            body: 'データ' + n + 'の記録は消えて、いまの進行で上書きされます。',
+            yes: '上書きして保存',
+          }, doIt);
+        } else doIt();
+      },
+    });
   }
 
   /**
@@ -1598,7 +1680,7 @@ const Game = (() => {
     };
     /* 待たせすぎない。枠の外なら数秒で null が返る */
     const timer = setTimeout(() => finish(false), 4000);
-    Cloud.restore().then((found) => { clearTimeout(timer); finish(found); })
+    Cloud.restore().then((n) => { clearTimeout(timer); finish(n > 0); })
       .catch(() => { clearTimeout(timer); finish(false); });
   }
 
@@ -1665,21 +1747,7 @@ const Game = (() => {
 
     const on = (id, fn) => { const n = UI.el(id); if (n) n.addEventListener('click', fn); };
 
-    on('btn-start', () => {
-      const begin = () => {
-        Storage.clear();
-        showTopButtons();
-        start();
-      };
-      if (!Storage.load()) { begin(); return; }
-      UI.confirmBox({
-        title: 'はじめから',
-        body: '保存されている記録が削除されますが、よろしいですか？',
-        yes: '削除してはじめる',
-      }, begin);
-    });
-    on('btn-continue', () => { const s = Storage.load(); if (s) resume(s); });
-    on('btn-home', () => { showTopButtons(); UI.show('screen-top'); });
+    on('btn-home', () => { save(); showTopButtons(); UI.show('screen-top'); });
     /* 右上の歯車: 押すと「設定」と「info」を選べるメニューが開く */
     const menu = UI.el('appmenu'), menuBtn = UI.el('btn-menu');
     const closeMenu = () => { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); };
@@ -1689,8 +1757,12 @@ const Game = (() => {
       menu.hidden = !opening;
       menuBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
     });
+    /* 画面を閉じる・別のアプリに切り替えるときに、いまの進行を保存する（閉じる直前の状態から再開できるように） */
+    window.addEventListener('pagehide', () => save());
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
     document.addEventListener('click', closeMenu);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+    on('menu-save', () => { closeMenu(); openSave(); });
     on('menu-settings', () => { closeMenu(); openSettings(); });
     on('menu-info', () => { closeMenu(); openInfo(); });
     ['set-national', 'set-school', 'set-jingu', 'set-spring', 'set-poach'].forEach((id) => {

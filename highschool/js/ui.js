@@ -124,6 +124,17 @@ const UI = (() => {
    * ブラウザの window.confirm は、このページのような枠（sandbox）の中では
    * 出ないことがあるので、自前のふきだしで聞く。
    */
+  /** 画面の下に、短い知らせを出す（数秒で消える） */
+  let toastTimer = null;
+  function toast(text) {
+    let t = document.getElementById('toast');
+    if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = text;
+    requestAnimationFrame(() => t.classList.add('is-on'));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('is-on'), 4200);
+  }
+
   function confirmBox(opt, onYes) {
     modal(
       '<h3 class="modal__title">' + esc(opt.title || '確認') + '</h3>' +
@@ -1384,7 +1395,7 @@ const UI = (() => {
 
   return {
     pitOrderOf,
-    el, esc, html, show, setClockGetter, refreshClock, currentScreen, curtain, modal, closeModal, confirmBox, prosList, decisionLines,
+    el, esc, html, show, setClockGetter, refreshClock, currentScreen, curtain, modal, closeModal, confirmBox, toast, prosList, decisionLines,
     avg, era, ipText, trajIcon, stat, rankSpan, rankNum, aptSpan, pullText, handMark, fromText,
     playerRow, rosterTable, rosterPanel, sortPlayers, playerDetail, openPlayer,
     lineupEditor, roleText, makeSortable, wireRename, captainPicker, hitName,

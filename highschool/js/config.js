@@ -10,7 +10,8 @@
 'use strict';
 
 const CONFIG = {
-  SAVE_KEY: 'hsbaseball.save',
+  SAVE_KEY: 'hsbaseball.save',   // データ1の鍵（以前の1つだけの保存と同じ）。データ2・3は、あとに .2 .3 を付ける
+  SLOTS: 3,                       // 保存できるデータの数
   SAVE_VERSION: 1,
   SETTINGS_KEY: 'hsbaseball.settings',
   /* 全国大会の名前の、前の初期値。保存された設定にこの名前のまま残っていたら、

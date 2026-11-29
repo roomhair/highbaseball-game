@@ -67,6 +67,7 @@
   <div class="appmenuwrap">
     <button type="button" class="appbar__icon" id="btn-menu" aria-haspopup="menu" aria-expanded="false" aria-label="設定とinfo">⚙</button>
     <div class="appmenu" id="appmenu" role="menu" hidden>
+      <button type="button" role="menuitem" id="menu-save">セーブ</button>
       <button type="button" role="menuitem" id="menu-settings">設定</button>
       <button type="button" role="menuitem" id="menu-info">info</button>
     </div>
@@ -102,10 +103,8 @@
         </ol>
       </div>
 
-      <div class="actions">
-        <button type="button" class="btn btn--primary btn--wide" id="btn-start">はじめる</button>
-        <button type="button" class="btn btn--wide" id="btn-continue" hidden>続きから</button>
-      </div>
+      <!-- データ1〜3（保存できる数）。js/main.js の showTopButtons が中身を出す -->
+      <div class="slots" id="slot-list"></div>
       <p class="note" id="top-note"></p>
 
       <!-- ゲームの紹介文（遊び始める前にも読める、固定の文章） -->

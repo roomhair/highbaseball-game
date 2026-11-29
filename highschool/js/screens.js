@@ -408,6 +408,68 @@ const Screens = (() => {
     return rankOf(p[t.key]) + ' ' + p[t.key] + ' → ' + rankOf(Body.stat(p, t.key, p[t.key] + t.amount)) + ' ' + Body.stat(p, t.key, p[t.key] + t.amount);
   }
 
+  /* ---------- データ選択（データ1〜3）・セーブ ---------- */
+
+  function dateText(ms) {
+    if (!ms) return '';
+    const d = new Date(ms);
+    const z = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + '/' + z(d.getMonth() + 1) + '/' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes());
+  }
+
+  /** トップに「データ1〜3」を並べる。h は { load, fresh, remove } */
+  function slots(list, h) {
+    const html = list.map((it, i) => {
+      const n = i + 1;
+      if (!it) {
+        return '<article class="slot is-empty">' +
+          '<header class="slot__head"><h3>データ' + n + '</h3><span class="slot__new">NEW GAME</span></header>' +
+          '<p class="slot__empty">まだ使われていません。</p>' +
+          '<div class="slot__actions"><button type="button" class="btn btn--primary" data-new="' + n + '">新しく始める</button></div>' +
+        '</article>';
+      }
+      const m = it.meta || {};
+      return '<article class="slot">' +
+        '<header class="slot__head"><h3>データ' + n + '</h3>' +
+          (m.mode === 'soccer' ? '<span class="slot__mode">サッカー部</span>' : '') + '</header>' +
+        (it.broken ? '<p class="slot__empty">このデータは読み込めません。削除してください。</p>' :
+          '<p class="slot__school">' + esc(m.school || '') + '</p>' +
+          '<p class="slot__line">' + (m.year || 1) + '年目' + (m.clock ? '（' + esc(m.clock) + '）' : '') + '</p>' +
+          (m.phase ? '<p class="slot__phase">「' + esc(m.phase) + '」</p>' : '')) +
+        '<p class="slot__date">最終プレイ：' + dateText(it.at) + '</p>' +
+        '<div class="slot__actions">' +
+          (it.broken ? '' : '<button type="button" class="btn btn--primary" data-load="' + n + '">続きから（ロード）</button>') +
+          '<button type="button" class="btn" data-new="' + n + '">上書きして新しく始める</button>' +
+          '<button type="button" class="btn btn--danger btn--small" data-del="' + n + '">削除</button>' +
+        '</div></article>';
+    }).join('');
+    UI.html('slot-list', (Storage.persistent() ? '' :
+      '<p class="bootnote">この開き方ではブラウザに保存できません。遊ぶことはできますが、画面を閉じると記録は消えます。' +
+      '記録を残したい場合は、SafariやChromeで開いてください。</p>') + html);
+    const root = UI.el('slot-list');
+    const on = (sel, fn) => root.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => fn(b)));
+    on('[data-load]', (b) => h.load(+b.dataset.load));
+    on('[data-new]', (b) => h.fresh(+b.dataset.new, !!list[+b.dataset.new - 1]));
+    on('[data-del]', (b) => h.remove(+b.dataset.del));
+  }
+
+  /** 「セーブ」の画面。どのデータに保存するか選ぶ。h は { pick(n, used) } */
+  function saveBox(cur, list, h) {
+    UI.modal(
+      '<h3 class="modal__title">セーブ</h3>' +
+      '<p class="time__where">いま遊んでいるのは<b>データ' + cur + '</b>です。進行は、節目ごとに自動でも保存されます。</p>' +
+      '<div class="spick__list">' + list.map((it, i) => {
+        const n = i + 1;
+        const m = it ? it.meta || {} : null;
+        return '<button type="button" class="spick__item' + (n === cur ? ' is-on' : '') + '" data-slot="' + n + '">' +
+          '<span class="spick__nm">データ' + n + (n === cur ? '（いまのデータ）' : '') + '</span>' +
+          '<span class="spick__meta">' + (m ? esc((m.school || '') + '　' + (m.year || 1) + '年目' + (m.clock ? '（' + m.clock + '）' : '') + (m.phase ? '「' + m.phase + '」' : '') + '　' + dateText(it.at)) : '空き') + '</span>' +
+          '</button>';
+      }).join('') + '</div>' +
+      '<p class="note">いまのデータ以外を選ぶと、そのデータに上書きして保存し、以後はそちらで遊びます。</p>',
+      { kind: 'save', onOpen(body) { body.querySelectorAll('[data-slot]').forEach((b) => b.addEventListener('click', () => h.pick(+b.dataset.slot, !!list[+b.dataset.slot - 1]))); } });
+  }
+
   /* ---------- 大会開幕 ---------- */
 
   /** 大会開幕の見出し下に出す一言。大会の種類ごとに変える */
@@ -1705,7 +1767,7 @@ const Screens = (() => {
 
   return {
     pick, ready, training, opening, pregame,
-    info, teamInfo, poachWin, poachRelease, poachCinema, poachSuccess, poachFailed, champion, celebrate, springResult, monthResult, monthLabel, aheadText, statCards, snapStats, offseason, settings, lineupCard, bindRows,
+    info, teamInfo, poachWin, poachRelease, poachCinema, poachSuccess, poachFailed, champion, celebrate, springResult, monthResult, monthLabel, aheadText, slots, saveBox, statCards, snapStats, offseason, settings, lineupCard, bindRows,
     abilityLine, pitchText, verdict, growth, nextUp, trainingIntro, setOnChange,
     localWin, soccerStart, soccerOpening, soccerPregame, soccerVerdict, soccerGrowth, soccerMatchResult, soccerLineupEditor, soccerCelebrate, soccerOffseason, soccerDecide, soccerReturn,
     soccerTraining, soccerTrainingResult, soccerSpringResult, soccerNewcomers,
