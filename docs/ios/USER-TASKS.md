@@ -33,7 +33,7 @@
    * **EU・英国などの同意メッセージ（GDPR）を作成して公開**する（これを公開しないと、その地域で同意の画面が出ず、広告が出なくなる）。
    * （任意）IDFA の説明メッセージ。作って公開した場合、ATT の確認を Google の画面が出すようになる。**作る場合は、`app/native/ads-config.js` の `askTracking` を `false` にする**（二重に出さないため）。
 6. **app-ads.txt**：AdMob の指示に従い、開発者のウェブサイトのルート（`https://roomhaird.com/app-ads.txt`）に置く。内容は AdMob の画面に出る（`google.com, pub-…, DIRECT, f08c47fec0942fa0`）。置き場所は `roomhair/baseball-statsquiz`（ルートの `ads.txt` の隣）。**私に「置いて」と言ってください**（PR を作ります）。
-7. **SKAdNetwork の ID 一覧**：Google の「iOS セットアップ」ページの一覧を、`app/ios/skadnetwork-extra.txt` に**1行1ID**で貼る（私は公式ページに接続できず、一覧を確認できませんでした。1件（Google 自身の `cstr6suwn9.skadnetwork`）だけは入っています）。貼らなくても動きますが、入札する広告会社が減り、収益が下がる可能性があります。
+7. **SKAdNetwork の ID 一覧**：済み。Google の公式サンプルアプリの Info.plist から 50 件を取り、`app/ios/skadnetwork-extra.txt` に入れた（2026-11-30）。
 
 ## 3. GitHub の設定（ビルドを動かす）
 リポジトリ `roomhair/highbaseball-game` → Settings → Secrets and variables → Actions → New repository secret：
