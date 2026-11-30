@@ -121,7 +121,12 @@
   }
   function modalOpen() {
     var m = document.getElementById('modal');
-    return !!(m && !m.hidden);
+    if (m && !m.hidden) return true;
+    /* 画面いっぱいの演出（開幕の幕・強奪の演出）のあいだも出さない。
+       「どこを押しても飛ばせる」演出なので、広告の誤タップを防ぐ */
+    var c = document.getElementById('curtain');
+    if (c && !c.hidden) return true;
+    return !!document.querySelector('.pcine');
   }
   function bannerAllowedNow() {
     var B = CFG.banner || {};
@@ -159,6 +164,8 @@
     try {
       var obs = new MutationObserver(function () { updateBanner(); });
       obs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+      /* 強奪の演出は body に直接足される（属性の変化ではない）ので、子の出入りも見る */
+      new MutationObserver(function () { updateBanner(); }).observe(document.body, { childList: true });
     } catch (e) { /* 監視できなければ、バナーは出さないだけ */ }
   }
 
@@ -248,6 +255,20 @@
     };
   }
 
+  /* ---------- ライセンス（フッターの「ライセンス」） ---------- */
+  function licenses() {
+    document.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest('#app-licenses') : null;
+      if (!a) return;
+      ev.preventDefault();
+      var t = String(window.HS_LICENSES || '').replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; });
+      try {
+        /* eslint-disable-next-line no-undef */
+        UI.modal('<h3 class="modal__title">ライセンス</h3><pre class="app-licenses">' + t + '</pre>');
+      } catch (e) { log('ライセンスを出せませんでした', e && e.message); }
+    });
+  }
+
   /* ---------- アプリの中断・復帰 ---------- */
   function lifecycle() {
     var A = plugin('App');
@@ -269,6 +290,7 @@
     if (!isNative) return;
     try { document.documentElement.classList.add('is-native'); } catch (e) { /* 何もしない */ }
     interceptLinks();
+    licenses();
     lifecycle();
     watchScreens();
     /* スプラッシュ：描画が落ち着いてから閉じる */

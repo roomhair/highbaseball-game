@@ -104,6 +104,23 @@ const names = (calls) => calls.map((c) => c[0]);
     ok(before === 1, 'バナーの作成は1回だけ（あとは隠す・再表示）');
   }
 
+  console.log('2b) 画面いっぱいの演出のあいだはバナーを隠す（誤タップ防止）');
+  {
+    const { page } = await open(browser);
+    const h0 = names(await page.evaluate(() => window.__calls)).filter((x) => x === 'hideBanner').length;
+    await page.evaluate(() => { const d = document.createElement('div'); d.className = 'pcine'; document.body.appendChild(d); });
+    await page.waitForTimeout(300);
+    const h1 = names(await page.evaluate(() => window.__calls)).filter((x) => x === 'hideBanner').length;
+    ok(h1 > h0, '強奪の演出が出たら、バナーを隠した');
+    await page.evaluate(() => document.querySelector('.pcine').remove());
+    await page.waitForTimeout(300);
+    ok(names(await page.evaluate(() => window.__calls)).includes('resumeBanner'), '演出が終わったら、バナーを戻した');
+    await page.evaluate(() => { document.getElementById('curtain').hidden = false; });
+    await page.waitForTimeout(300);
+    const h2 = names(await page.evaluate(() => window.__calls)).filter((x) => x === 'hideBanner').length;
+    ok(h2 > h1, '開幕の幕が出たら、バナーを隠した');
+  }
+
   console.log('3) 全画面広告の頻度');
   {
     const { page } = await open(browser);
@@ -215,6 +232,16 @@ const names = (calls) => calls.map((c) => c[0]);
     await page.evaluate(() => document.getElementById('btn-ad-privacy').click());
     await page.waitForTimeout(200);
     ok(names(await page.evaluate(() => window.__calls)).includes('showPrivacyOptionsForm'), 'ボタンでプライバシー設定の画面を開く');
+    ok(errs.length === 0, 'ページのエラーなし ' + JSON.stringify(errs));
+  }
+
+  console.log('8) ライセンスの表示');
+  {
+    const { page, errs } = await open(browser);
+    await page.click('#app-licenses');
+    await page.waitForTimeout(300);
+    const r = await page.evaluate(() => ({ open: !document.getElementById('modal').hidden, txt: document.getElementById('modal-body').textContent, url: location.href }));
+    ok(r.open && /MIT License/.test(r.txt) && /Archivo/.test(r.txt) && /SIL Open Font License/.test(r.txt), 'フッターの「ライセンス」で、使用許諾文をゲームの中の窓に出す');
     ok(errs.length === 0, 'ページのエラーなし ' + JSON.stringify(errs));
   }
 

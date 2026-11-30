@@ -52,6 +52,26 @@ walk(src, (p) => {
 /* --- 共通ファイル（親フォルダにあるもの）--- */
 copy(path.join(repo, 'js', 'theme.js'), path.join(out, 'shared', 'theme.js'));
 copy(path.join(repo, 'fonts', 'archivo-var.woff2'), path.join(out, 'fonts', 'archivo-var.woff2'));
+/* フォント（SIL Open Font License）の使用許諾文を、フォントと一緒に入れる（再配布の条件） */
+/* アプリに含まれるオープンソースの使用許諾文を集める（設定の下の「ライセンス」から、ゲームの中の窓で読める） */
+{
+  const nm = path.join(appDir, 'node_modules');
+  const parts = [
+    ['Capacitor (iOS)', path.join(nm, '@capacitor', 'ios', 'LICENSE')],
+    ['@capacitor/app', path.join(nm, '@capacitor', 'app', 'LICENSE')],
+    ['@capacitor/browser', path.join(nm, '@capacitor', 'browser', 'LICENSE')],
+    ['@capacitor/splash-screen', path.join(nm, '@capacitor', 'splash-screen', 'LICENSE')],
+    ['@capacitor/status-bar', path.join(nm, '@capacitor', 'status-bar', 'LICENSE')],
+    ['@capacitor-community/admob', path.join(nm, '@capacitor-community', 'admob', 'LICENSE')],
+    ['webview-native-ui/engine', path.join(appDir, 'native', 'licenses', 'webview-native-ui-engine-LICENSE.txt')],
+    ['Archivo (font)', path.join(appDir, 'native', 'licenses', 'Archivo-OFL.txt')],
+  ];
+  const text = parts.map(([name, f]) => { must(fs.existsSync(f), 'ライセンス文が見つかりません: ' + f); return '■ ' + name + '\n\n' + fs.readFileSync(f, 'utf8').trim(); }).join('\n\n\n')
+    + '\n\n\n■ Google Mobile Ads SDK / User Messaging Platform\n\nGoogle の利用規約に基づいて使用しています。https://developers.google.com/terms';
+  fs.mkdirSync(path.join(out, 'native'), { recursive: true });
+  fs.writeFileSync(path.join(out, 'native', 'licenses.js'), 'window.HS_LICENSES = ' + JSON.stringify(text) + ';\n');
+}
+copy(path.join(appDir, 'native', 'licenses', 'Archivo-OFL.txt'), path.join(out, 'fonts', 'Archivo-OFL.txt'));
 copy(path.join(appDir, 'native', 'bridge.js'), path.join(out, 'native', 'bridge.js'));
 copy(path.join(appDir, 'native', 'ads-config.js'), path.join(out, 'native', 'ads-config.js'));
 copy(path.join(appDir, 'native', 'app.css'), path.join(out, 'native', 'app.css'));
@@ -97,6 +117,7 @@ const appWording = [
   ['データは自分のブラウザに保存されるので、続きから遊べます。', 'データはこの端末に保存されるので、続きから遊べます。'],
 ];
 html = html.replace(/<title>[^<]*<\/title>/, '<title>強奪高校野球</title>');
+appWording.push(['    <a href="../contact.html">お問い合わせ</a>\n  </nav>', '    <a href="../contact.html">お問い合わせ</a>\n    <a href="#" id="app-licenses">ライセンス</a>\n  </nav>']);
 for (const [a, b] of appWording) { must(html.includes(a), 'アプリ用に直す文が見つかりません: ' + a); html = html.replace(a, b); }
 // 共通ファイルの置き場所
 html = html.replace('<script src="../js/theme.js"></script>', '<script src="shared/theme.js"></script>');
@@ -118,7 +139,7 @@ html = html.replace(/href="\.\.\/column\/"/g, `href="${SITE}/column/"`)
 must(!/href="\.\.\//.test(html), '相対リンク(../)が残っています');
 // アプリ専用の CSS と橋渡し（ゲーム本体のスクリプトより前に読ませる）
 html = html.replace('<link rel="stylesheet" href="css/style.css">', '<link rel="stylesheet" href="css/style.css">\n  <link rel="stylesheet" href="native/app.css">');
-html = html.replace('<script src="js/config.js"></script>', '<script src="native/ads-config.js"></script>\n<script src="native/bridge.js"></script>\n<script src="js/config.js"></script>');
+html = html.replace('<script src="js/config.js"></script>', '<script src="native/ads-config.js"></script>\n<script src="native/licenses.js"></script>\n<script src="native/bridge.js"></script>\n<script src="js/config.js"></script>');
 must(html.includes('native/bridge.js'), 'bridge.js を差し込めませんでした');
 // viewport：拡大縮小を止める（ゲームなので）
 html = html.replace('content="width=device-width, initial-scale=1.0, viewport-fit=cover"', 'content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"');

@@ -22,3 +22,6 @@ html.is-app .toast { bottom: calc(76px + var(--ad-h, 0px)); }
 html.is-app .modal__panel { margin-bottom: calc(var(--ad-h, 0px)); }
 /* 「ブラウザ版の案内」は、アプリの中では出さない */
 html.is-app .app-promo { display: none !important; }
+
+/* ライセンスの表示 */
+html.is-app .app-licenses { white-space: pre-wrap; word-break: break-word; font-size: 11px; line-height: 1.5; margin: 0; max-height: 60vh; overflow-y: auto; }
