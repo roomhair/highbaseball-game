@@ -63,11 +63,18 @@ const portrait = '<array>\n\t\t<string>UIInterfaceOrientationPortrait</string>\n
 replaceKey('UISupportedInterfaceOrientations', portrait);
 replaceKey('UISupportedInterfaceOrientations~ipad', portrait);
 
+// 言語：日本語のアプリとして申告する（既定の en のままだと、App Store の「言語」が英語と表示される）
+replaceKey('CFBundleDevelopmentRegion', '<string>ja</string>');
+if (has('CFBundleLocalizations')) replaceKey('CFBundleLocalizations', '<array>\n\t\t<string>ja</string>\n\t</array>');
+else insertBeforeEnd('\t<key>CFBundleLocalizations</key>\n\t<array>\n\t\t<string>ja</string>\n\t</array>\n');
+
 fs.writeFileSync(plistPath, plist);
 
 // iPhone 専用
 let pbx = fs.readFileSync(pbxPath, 'utf8');
 pbx = pbx.replace(/TARGETED_DEVICE_FAMILY = "1,2";/g, 'TARGETED_DEVICE_FAMILY = 1;');
+pbx = pbx.replace('developmentRegion = en;', 'developmentRegion = ja;');
+if (!/knownRegions = \([^)]*\bja,/.test(pbx)) pbx = pbx.replace(/knownRegions = \(\n(\s*)en,/, 'knownRegions = (\n$1en,\n$1ja,');
 fs.writeFileSync(pbxPath, pbx);
 
 console.log('patch-ios: Info.plist と project.pbxproj を整えました（AdMob アプリID: ' + appId + '）');

@@ -25,7 +25,7 @@
 3. 承認後、App Store Connect →「契約、税金、および銀行業務」→ **無料アプリ**の契約に同意（有料アプリ契約は不要）。
 4. 「証明書、ID、プロファイル」→ Identifiers で Bundle ID `com.roomhaird.kyodatsukoukou` を登録（変えたいなら今）。
 5. App Store Connect →「新規 App」：iOS／名前「強奪高校野球」／日本語／上の Bundle ID／SKU は何でも。
-6. 「ユーザーとアクセス」→「統合」→ API キーを作る（「App 管理」権限）。**Key ID・Issuer ID・.p8**（1回しか落とせない）と、**Team ID** を控える。
+6. 「ユーザーとアクセス」→「統合」→ API キーを作る（アクセス権は **「Admin（管理）」**。「App 管理」だと、ビルド時の自動署名で証明書を作れず失敗することがある）。**Key ID・Issuer ID・.p8**（1回しか落とせない）と、**Team ID** を控える。
 
 ### B. AdMob
 1. https://admob.google.com → アプリを追加（iOS／未掲載）→ **アプリ ID**。

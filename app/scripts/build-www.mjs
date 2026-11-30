@@ -90,6 +90,14 @@ html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, 
 html = html.replace(/\s*<meta (property="og:|name="twitter:|name="robots"|name="description")[^>]*>/g, '');
 html = html.replace(/\s*<link rel="canonical"[^>]*>/g, '');
 html = addTransferHtml(html);
+/* アプリでは「ブラウザで遊ぶ」前提の言い回しを、アプリに合う形に直す（ブラウザ版の文章はそのまま） */
+const appWording = [
+  ['データの引き継ぎ（ブラウザ版⇔アプリ版・バックアップ）', 'データの引き継ぎ（バックアップ・別の端末へ）'],
+  ['登録は要らず、スマートフォンでもパソコンでも、ブラウザだけで無料で遊べます。', '登録は要らず、無料で遊べます。'],
+  ['データは自分のブラウザに保存されるので、続きから遊べます。', 'データはこの端末に保存されるので、続きから遊べます。'],
+];
+html = html.replace(/<title>[^<]*<\/title>/, '<title>強奪高校野球</title>');
+for (const [a, b] of appWording) { must(html.includes(a), 'アプリ用に直す文が見つかりません: ' + a); html = html.replace(a, b); }
 // 共通ファイルの置き場所
 html = html.replace('<script src="../js/theme.js"></script>', '<script src="shared/theme.js"></script>');
 // 楽天・AdSense の広告（ads.js）は読み込まない。.ad-slot は hidden のまま何も出ない

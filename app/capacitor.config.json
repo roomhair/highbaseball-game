@@ -9,9 +9,10 @@
   },
   "plugins": {
     "SplashScreen": {
-      "launchAutoHide": false,
+      "launchAutoHide": true,
       "backgroundColor": "#0b1d46",
-      "showSpinner": false
+      "showSpinner": false,
+      "launchShowDuration": 3000
     },
     "StatusBar": {
       "style": "DARK",

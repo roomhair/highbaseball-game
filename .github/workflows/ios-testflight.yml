@@ -42,6 +42,27 @@ jobs:
         with:
           node-version: 22
 
+      - name: 必要な Secrets がそろっているか確かめる
+        env:
+          PROD: ${{ inputs.production }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          APPID: ${{ secrets.ADMOB_APP_ID }}
+          BAN: ${{ secrets.ADMOB_BANNER_ID }}
+          INT: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
+        run: |
+          miss=""
+          for v in TEAM KID ISS P8 APPID; do [ -n "${!v}" ] || miss="$miss $v"; done
+          if [ "$PROD" = "true" ]; then for v in BAN INT; do [ -n "${!v}" ] || miss="$miss $v"; done; fi
+          if [ -n "$miss" ]; then echo "::error::Secrets が足りません:$miss（TEAM=APPLE_TEAM_ID, KID=ASC_KEY_ID, ISS=ASC_ISSUER_ID, P8=ASC_KEY_P8, APPID=ADMOB_APP_ID, BAN=ADMOB_BANNER_ID, INT=ADMOB_INTERSTITIAL_ID）"; exit 1; fi
+          case "$APPID" in ca-app-pub-*~*) ;; *) echo "::error::ADMOB_APP_ID の形が違います（~ の入ったアプリIDを入れる）"; exit 1;; esac
+          if [ "$PROD" = "true" ]; then
+            for v in BAN INT; do case "${!v}" in ca-app-pub-*/*) ;; *) echo "::error::$v の形が違います（/ の入った広告ユニットIDを入れる）"; exit 1;; esac; done
+          fi
+          echo "OK（production=$PROD）"
+
       - name: 依存を入れる
         working-directory: app
         run: npm ci --no-audit --no-fund
@@ -58,9 +79,13 @@ jobs:
           ADMOB_APP_ID="${{ secrets.ADMOB_APP_ID }}" node scripts/patch-ios.mjs
 
       - name: App Store Connect の API キーを置く
+        env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          KID: ${{ secrets.ASC_KEY_ID }}
         run: |
           mkdir -p ~/.appstoreconnect/private_keys
-          echo "${{ secrets.ASC_KEY_P8 }}" > ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8
+          printf '%s\n' "$P8" > ~/.appstoreconnect/private_keys/AuthKey_$KID.p8
+          grep -q 'BEGIN PRIVATE KEY' ~/.appstoreconnect/private_keys/AuthKey_$KID.p8 || { echo "::error::ASC_KEY_P8 の中身が .p8 ファイルの形ではありません（-----BEGIN PRIVATE KEY----- から全部貼る）"; exit 1; }
 
       - name: アーカイブ
         working-directory: app/ios/App

@@ -21,7 +21,7 @@
 3. 承認後、App Store Connect（https://appstoreconnect.apple.com）で「契約、税金、および銀行業務」→ **無料アプリの契約**（Free Apps）に同意。広告収益は AdMob が払うので、Apple から売上を受け取る契約（有料アプリ契約）は、**今回は不要**。
 4. 「証明書、ID、プロファイル」→ **Identifiers** で、Bundle ID（上の値）を登録。
 5. App Store Connect → 「マイ App」→ **新規 App**：プラットフォーム iOS、名前、主言語＝日本語、Bundle ID、SKU（なんでもよい。例 `kyodatsu-ios`）。
-6. App Store Connect → 「ユーザーとアクセス」→ 「統合」→ **App Store Connect API**：キーを1つ作る（アクセス権は「App 管理」）。**Key ID・Issuer ID・.p8 ファイル**を控える（.p8 は1回しかダウンロードできない）。
+6. App Store Connect → 「ユーザーとアクセス」→ 「統合」→ **App Store Connect API**：キーを1つ作る（アクセス権は **「Admin（管理）」**。「App 管理」だと、ビルド時の自動署名で証明書を作れず失敗することがある）。**Key ID・Issuer ID・.p8 ファイル**を控える（.p8 は1回しかダウンロードできない）。
 7. Team ID（Developer サイトの「メンバーシップの詳細」）を控える。
 
 ## 2. AdMob（Google）

@@ -133,7 +133,7 @@ const Transfer = (() => {
             try { dec = await decode($('tr-in').value); } catch (e) { msg(e.message, true); return; }
             const n = +$('tr-to').value;
             const go = () => {
-              try { write(n, dec); } catch (e) { msg('書き込めませんでした（ブラウザの保存領域がいっぱいかもしれません）', true); return; }
+              try { write(n, dec); } catch (e) { msg('書き込めませんでした（保存できる容量がいっぱいかもしれません）', true); return; }
               UI.closeModal();
               UI.toast('データ' + n + 'に読み込みました');
               if (h.refresh) h.refresh();
