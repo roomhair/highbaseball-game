@@ -1,6 +1,8 @@
 # プライバシーポリシーの更新案（アプリ版・AdMob に対応）
 
-**現在の `roomhaird.com/privacy.html` は、私が中身をまだ見直していません**（`roomhair/baseball-statsquiz` にあります）。提出前に、次の内容が含まれているかを確かめ、足りなければ、あなたの確認のうえで、私が PR を作ります。App Store の審査では、「プライバシーポリシー URL」が、アプリの実態（広告・追跡）と合っていることが求められます。
+**この案は 2026-11-30 に `roomhaird.com/privacy.html` へ反映済み（roomhair/baseball-statsquiz#40）。以下は当時の下書き。**
+
+（当時の注記）現在の privacy.html は、私が中身をまだ見直していません（`roomhair/baseball-statsquiz` にあります）。提出前に、次の内容が含まれているかを確かめ、足りなければ、あなたの確認のうえで、私が PR を作ります。App Store の審査では、「プライバシーポリシー URL」が、アプリの実態（広告・追跡）と合っていることが求められます。
 
 ## 足す文章の案
 

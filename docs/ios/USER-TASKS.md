@@ -32,7 +32,7 @@
 5. 「プライバシーとメッセージ」：
    * **EU・英国などの同意メッセージ（GDPR）を作成して公開**する（これを公開しないと、その地域で同意の画面が出ず、広告が出なくなる）。
    * （任意）IDFA の説明メッセージ。作って公開した場合、ATT の確認を Google の画面が出すようになる。**作る場合は、`app/native/ads-config.js` の `askTracking` を `false` にする**（二重に出さないため）。
-6. **app-ads.txt**：AdMob の指示に従い、開発者のウェブサイトのルート（`https://roomhaird.com/app-ads.txt`）に置く。内容は AdMob の画面に出る（`google.com, pub-…, DIRECT, f08c47fec0942fa0`）。置き場所は `roomhair/baseball-statsquiz`（ルートの `ads.txt` の隣）。**私に「置いて」と言ってください**（PR を作ります）。
+6. **app-ads.txt**：**済み**（2026-11-30、`https://roomhaird.com/app-ads.txt` に公開。roomhair/baseball-statsquiz#40）。
 7. **SKAdNetwork の ID 一覧**：済み。Google の公式サンプルアプリの Info.plist から 50 件を取り、`app/ios/skadnetwork-extra.txt` に入れた（2026-11-30）。
 
 ## 3. GitHub の設定（ビルドを動かす）
@@ -59,7 +59,7 @@
 1. App Store Connect の「App Store」タブに、`APP-STORE-LISTING.md` の内容を貼る（名前・サブタイトル・説明・キーワード・カテゴリ・サポート URL・プライバシーポリシー URL）。
 2. スクリーンショットを上げる（`docs/ios/screenshots/`。できれば TestFlight の実機で撮ったものに差し替える）。
 3. 「App のプライバシー」と「年齢制限」に回答（**回答は、Google の「Apple のデータ開示」ページと照合して**。私は照合できませんでした）。
-4. **プライバシーポリシーの更新を公開**（`PRIVACY-POLICY-DRAFT.md`。私に「公開して」と言ってください。`roomhair/baseball-statsquiz` の `privacy.html` に PR を作ります）。**提出前に必須**。
+4. **プライバシーポリシーの更新**：**済み**（2026-11-30 公開）。
 5. **本番広告のビルド**：Actions → iOS TestFlight → Run workflow：`production` を**オン**、バージョンを入力（例 `1.0.0`）。Actions の実行結果の「まとめ」に出る**ビルド番号**と同じビルドを、App Store Connect の「バージョン」に選ぶ（テスト広告のビルドを選ばないこと）。
 6. 審査メモに `APP-STORE-LISTING.md` の「審査担当者向けメモ」を貼る。
 7. 「審査に提出」。審査は、通常1〜3日ほど。
