@@ -31,7 +31,8 @@ const MOCK = (opts) => `
   var rec = function(name, impl){ return function(a){ calls.push([name, a]); return impl ? impl(a) : Promise.resolve(); }; };
   var AdMob = {
     requestConsentInfo: rec('requestConsentInfo', function(){ return Promise.resolve(o.consent || { status:'NOT_REQUIRED', canRequestAds:true, isConsentFormAvailable:false }); }),
-    showConsentForm: rec('showConsentForm', function(){ return Promise.resolve({ status:'OBTAINED', canRequestAds:true }); }),
+    showConsentForm: rec('showConsentForm', function(){ return Promise.resolve({ status:'OBTAINED', canRequestAds:true, privacyOptionsRequirementStatus: (o.consent||{}).privacyOptionsRequirementStatus }); }),
+    showPrivacyOptionsForm: rec('showPrivacyOptionsForm'),
     trackingAuthorizationStatus: rec('trackingAuthorizationStatus', function(){ return Promise.resolve({ status:'notDetermined' }); }),
     requestTrackingAuthorization: rec('requestTrackingAuthorization'),
     initialize: rec('initialize', function(){ return o.initFail ? Promise.reject(new Error('init failed')) : Promise.resolve(); }),
@@ -192,6 +193,18 @@ const names = (calls) => calls.map((c) => c[0]);
     const before = await page.evaluate(() => window.__pagehide);
     await page.evaluate(() => window.__fire('app:appStateChange', { isActive: false }));
     ok((await page.evaluate(() => window.__pagehide)) === before + 1, 'アプリが裏に回ったら、ゲームに保存させる（pagehide）');
+  }
+
+  console.log('7) 広告の同意を、あとから変える入口（EU など）');
+  {
+    const a = await open(browser);
+    ok(await a.page.evaluate(() => !document.getElementById('btn-ad-privacy')), '必要ない地域では、設定にボタンを出さない');
+    const { page, errs } = await open(browser, { consent: { status: 'OBTAINED', canRequestAds: true, isConsentFormAvailable: true, privacyOptionsRequirementStatus: 'REQUIRED' } });
+    ok(await page.evaluate(() => !!document.querySelector('#screen-settings #btn-ad-privacy')), '必要な地域では、設定画面にボタンを出す');
+    await page.evaluate(() => document.getElementById('btn-ad-privacy').click());
+    await page.waitForTimeout(200);
+    ok(names(await page.evaluate(() => window.__calls)).includes('showPrivacyOptionsForm'), 'ボタンでプライバシー設定の画面を開く');
+    ok(errs.length === 0, 'ページのエラーなし ' + JSON.stringify(errs));
   }
 
   await browser.close();

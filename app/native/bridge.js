@@ -58,6 +58,26 @@
     try { document.documentElement.style.setProperty('--ad-h', (h > 0 ? h : 0) + 'px'); } catch (e) { /* 何もしない */ }
   }
 
+  /* ---------- 広告の同意を、あとから変える入口（設定画面の一番下） ---------- */
+  function addPrivacyButton(AdMob) {
+    if (document.getElementById('btn-ad-privacy')) return;
+    var box = document.querySelector('#screen-settings .container');
+    if (!box) return;
+    var h = document.createElement('h3');
+    h.className = 'set-heading';
+    h.textContent = '広告';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn';
+    b.id = 'btn-ad-privacy';
+    b.textContent = '広告のプライバシー設定（同意の変更）';
+    b.addEventListener('click', function () {
+      Promise.resolve(AdMob.showPrivacyOptionsForm()).catch(function (e) { log('プライバシー設定を開けませんでした', e && e.message); });
+    });
+    box.appendChild(h);
+    box.appendChild(b);
+  }
+
   /* ---------- 同意 → 追跡の確認 → 初期化 ---------- */
   function startAds() {
     var AdMob = plugin('AdMob');
@@ -72,6 +92,8 @@
         return info;
       })
       .then(function (info) {
+        /* EU など、あとから同意を変えられる入口が要る地域なら、設定画面にボタンを出す */
+        if (info && info.privacyOptionsRequirementStatus === 'REQUIRED') addPrivacyButton(AdMob);
         /* 同意の確認ができていなければ（canRequestAds が真でなければ）、広告は出さない */
         if (!info || info.canRequestAds !== true) { log('同意が得られていないため、広告は出しません'); return false; }
         return askTracking(AdMob).then(function () {
