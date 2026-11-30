@@ -191,6 +191,9 @@
    * cont は、必ず1回だけ呼ばれる。
    */
   function adBreak(kind, cont) {
+    /* 全画面広告を開いている途中に、同じ「次へ」がもう一度押されたら無視する
+       （広告が閉じたときに、最初の1回ぶんの続きが進む。二重に進めない） */
+    if (S.showing) { log('広告の表示中なので、重ねて押された区切りは無視します'); return; }
     var called = false, timer = null;
     function done() {
       if (called) return;

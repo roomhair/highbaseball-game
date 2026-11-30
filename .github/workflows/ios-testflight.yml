@@ -123,3 +123,20 @@ jobs:
             -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
             -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" \
             -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}"
+
+      - name: 結果のまとめ（どのビルドを審査に出すか、取り違えないため）
+        if: success()
+        run: |
+          {
+            echo "## アップロードしたビルド"
+            echo ""
+            echo "| 項目 | 値 |"
+            echo "|---|---|"
+            echo "| バージョン | ${{ inputs.marketing_version }} |"
+            echo "| ビルド番号 | ${{ github.run_number }} |"
+            if [ "${{ inputs.production }}" = "true" ]; then
+              echo "| 広告 | **本番広告**（審査に出すのはこのビルド） |"
+            else
+              echo "| 広告 | テスト広告（TestFlight の確認用。**審査には出さない**） |"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

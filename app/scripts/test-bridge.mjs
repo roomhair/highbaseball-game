@@ -159,6 +159,17 @@ const names = (calls) => calls.map((c) => c[0]);
     ok(r === 'hung', '（参考）広告から返事が来ないときは、見張り時間（既定120秒）で続きへ進む設計');
   }
   {
+    const { page } = await open(browser, {});
+    await page.evaluate(() => { const s = window.HSNative.__state; s.started -= 3600000; s.weight = 9; s.interstitialReady = true; });
+    const c = await page.evaluate(() => new Promise((res) => {
+      let n = 0;
+      window.HSNative.adBreak('game', () => { n++; });
+      window.HSNative.adBreak('game', () => { n++; });   // 広告が開く前に、もう一度押された
+      setTimeout(() => { window.__fire('interstitialAdDismissed'); setTimeout(() => res(n), 100); }, 100);
+    }));
+    ok(c === 1, '広告の表示中に「次へ」を二度押しても、ゲームは1回だけ進む（' + c + '回）');
+  }
+  {
     const { page } = await open(browser, { consent: { status: 'REQUIRED', canRequestAds: false, isConsentFormAvailable: true } });
     const n = names(await page.evaluate(() => window.__calls));
     ok(n.includes('showConsentForm') && n.includes('initialize'), '同意が必要な地域では、同意の画面を出してから初期化する');

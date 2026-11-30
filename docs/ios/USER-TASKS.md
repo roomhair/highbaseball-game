@@ -60,7 +60,7 @@
 2. スクリーンショットを上げる（`docs/ios/screenshots/`。できれば TestFlight の実機で撮ったものに差し替える）。
 3. 「App のプライバシー」と「年齢制限」に回答（**回答は、Google の「Apple のデータ開示」ページと照合して**。私は照合できませんでした）。
 4. **プライバシーポリシーの更新を公開**（`PRIVACY-POLICY-DRAFT.md`。私に「公開して」と言ってください。`roomhair/baseball-statsquiz` の `privacy.html` に PR を作ります）。**提出前に必須**。
-5. **本番広告のビルド**：Actions → iOS TestFlight → Run workflow：`production` を**オン**、バージョンを入力（例 `1.0.0`）。アップロードされたビルドを、App Store Connect の「バージョン」に選ぶ。
+5. **本番広告のビルド**：Actions → iOS TestFlight → Run workflow：`production` を**オン**、バージョンを入力（例 `1.0.0`）。Actions の実行結果の「まとめ」に出る**ビルド番号**と同じビルドを、App Store Connect の「バージョン」に選ぶ（テスト広告のビルドを選ばないこと）。
 6. 審査メモに `APP-STORE-LISTING.md` の「審査担当者向けメモ」を貼る。
 7. 「審査に提出」。審査は、通常1〜3日ほど。
 
