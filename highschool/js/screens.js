@@ -1181,17 +1181,26 @@ const Screens = (() => {
         })()
       : '';
 
-    UI.html('off-body',
-      taken + '<p class="section-lead">3年生が引退します。</p>' +
-      cards);
-    const body = UI.el('off-body');
-    const all = retired.map((f) => f.player).concat(
-      state.poachedFrom && state.poachedFrom.player ? [state.poachedFrom.player] : []);
-    body.querySelectorAll('.retire__name').forEach((b) =>
-      b.addEventListener('click', () => {
-        const q = all.find((x) => x.id === b.dataset.pid);
-        if (q) UI.openPlayer(q, { team: state.team, rename: false });
-      }));
+    /* 強奪されていたら、まずそれだけを1ページで見せ、「次へ」で3年生の引退のページに進む */
+    const next = UI.el('btn-off-next');
+    const showRetire = () => {
+      UI.html('off-body', '<p class="section-lead">3年生が引退します。</p>' + cards);
+      const body = UI.el('off-body');
+      body.querySelectorAll('.retire__name').forEach((b) =>
+        b.addEventListener('click', () => {
+          const q = retired.map((f) => f.player).find((x) => x.id === b.dataset.pid);
+          if (q) UI.openPlayer(q, { team: state.team, rename: false });
+        }));
+      next.hidden = false;
+    };
+    if (taken) {
+      UI.html('off-body', taken +
+        '<div class="actions"><button type="button" class="btn btn--primary btn--wide" id="btn-off-taken-next">3年生の引退へ</button></div>');
+      next.hidden = true;
+      UI.el('btn-off-taken-next').addEventListener('click', () => { showRetire(); window.scrollTo(0, 0); });
+    } else {
+      showRetire();
+    }
     UI.show('screen-offseason');
   }
 
