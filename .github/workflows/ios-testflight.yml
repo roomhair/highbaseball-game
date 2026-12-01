@@ -22,8 +22,8 @@ on:
         type: boolean
         default: false
       marketing_version:
-        description: 'アプリのバージョン（例 1.0.0）'
-        default: '1.0.0'
+        description: 'アプリのバージョン。App Store Connect の「バージョン」欄と完全に同じにする（1.0 と 1.0.0 は別扱い）'
+        default: '1.0'
 
 jobs:
   build:

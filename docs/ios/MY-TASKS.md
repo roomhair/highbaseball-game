@@ -38,7 +38,7 @@ AdMob の同意メッセージ公開／SKAdNetwork の一覧（50件）／総点
 1. App Store Connect に `APP-STORE-LISTING.md` の内容を貼る。
 2. 「App のプライバシー」と年齢制限に回答。**私はこの回答を Google・Apple の最新の公式ページと照合できていません**。画面の質問と `00-investigation.md` の表を見比べ、迷う項目は私に聞いてください。
 3. プライバシーポリシーの更新：**済み**（2026-11-30 に公開。roomhair/baseball-statsquiz#40）。**提出前に必須**。
-4. Actions → iOS TestFlight → Run workflow（production **オン**、バージョン `1.0.0`）→ Actions の実行結果の「まとめ」に出る**ビルド番号**と同じビルドを選んで「審査に提出」（テスト広告のビルドを選ばないこと）。
+4. Actions → iOS TestFlight → Run workflow（production **オン**、バージョン `1.0`（App Store Connect の「バージョン」欄と同じ））→ Actions の実行結果の「まとめ」に出る**ビルド番号**と同じビルドを選んで「審査に提出」（テスト広告のビルドを選ばないこと）。
 
 ### G. 公開後
 App Store の URL を私に伝えるだけ。私が（許可を待たずに）次をやる：
