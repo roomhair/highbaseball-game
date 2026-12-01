@@ -5,6 +5,9 @@
  * 元の高解像度のアイコンの画像があれば、assets/icon-1024.png をそれに置き換えて、
  * ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png にコピーすれば、そちらが使われる。
  *   node scripts/make-assets.mjs
+ *   node scripts/make-assets.mjs --from <画像ファイル> [--bg #ffffff]
+ *     … 用意した画像（PNG/JPEG、どの大きさでも）を、1024px・透過なし（App Store の条件）に直してアイコンにする。
+ *       透明な部分は --bg の色で塗る。角の丸めは iOS が自動でやるので、画像は四角のままでよい。
  */
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -18,11 +21,23 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const appDir = path.resolve(here, '..');
 const out = path.join(appDir, 'ios/App/App/Assets.xcassets');
 
+const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+const from = arg('--from'), bg = arg('--bg') || '#ffffff';
 const browser = await playwright.chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1024, height: 1024 }, deviceScaleFactor: 1 });
-await page.goto(pathToFileURL(path.join(appDir, 'assets/icon.html')).href);
-await page.waitForTimeout(500);
-const icon = await page.locator('#icon').screenshot({ type: 'png' });
+let icon;
+if (from) {
+  const src = path.resolve(process.cwd(), from);
+  if (!fs.existsSync(src)) { console.error('画像が見つかりません: ' + src); process.exit(1); }
+  const mime = /\.jpe?g$/i.test(src) ? 'image/jpeg' : /\.webp$/i.test(src) ? 'image/webp' : 'image/png';
+  await page.setContent('<body style="margin:0;background:' + bg + '"><img id="i" style="display:block;width:1024px;height:1024px;object-fit:cover" src="data:' + mime + ';base64,' + fs.readFileSync(src).toString('base64') + '"></body>');
+  await page.waitForTimeout(300);
+  icon = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: 1024, height: 1024 } });
+} else {
+  await page.goto(pathToFileURL(path.join(appDir, 'assets/icon.html')).href);
+  await page.waitForTimeout(500);
+  icon = await page.locator('#icon').screenshot({ type: 'png' });
+}
 fs.writeFileSync(path.join(appDir, 'assets/icon-1024.png'), icon);
 fs.writeFileSync(path.join(out, 'AppIcon.appiconset/AppIcon-512@2x.png'), icon);
 
