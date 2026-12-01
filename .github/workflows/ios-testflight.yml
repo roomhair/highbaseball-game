@@ -102,6 +102,16 @@ jobs:
             MARKETING_VERSION="${{ inputs.marketing_version }}" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}"
 
+      # 署名なしのアーカイブに入った、Google が署名済みで配っている部品（GoogleMobileAds など）の古い署名を外す。
+      # 外しておけば、次の書き出しで、アプリと一緒に App Store 用の署名がかかる。
+      - name: 同梱の部品の古い署名を外す
+        run: |
+          FW="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app/Frameworks"
+          ls "$FW"
+          for f in "$FW"/*.framework; do
+            codesign --remove-signature "$f" && echo "署名を外した: $(basename "$f")"
+          done
+
       - name: 書き出し＋アップロード（TestFlight）
         working-directory: app/ios/App
         run: |
