@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * アプリアイコン（1024px・透過なし）とスプラッシュ画像を作る。assets/icon.html を描いて保存する。
- * 既存の「部」のアイコン（ブラウザ版）を基にした、アプリ用の仮のデザイン。
+ * 正式なアイコンは assets/icon-source.jpg（2026-12-01 受領）。prepare-icon.cjs で角を塗って正方形にし、--from で取り込む。
  * 元の高解像度のアイコンの画像があれば、assets/icon-1024.png をそれに置き換えて、
  * ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png にコピーすれば、そちらが使われる。
  *   node scripts/make-assets.mjs
