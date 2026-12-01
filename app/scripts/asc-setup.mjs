@@ -32,7 +32,7 @@ export function makeToken(keyId, issuerId, pem, now = Math.floor(Date.now() / 10
   return head + '.' + body + '.' + b64u(sig);
 }
 
-async function api(token, method, url, body) {
+export async function api(token, method, url, body) {
   const res = await fetch('https://api.appstoreconnect.apple.com' + url, {
     method, headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
@@ -41,7 +41,7 @@ async function api(token, method, url, body) {
   let json = null; try { json = JSON.parse(text); } catch (e) { /* そのまま */ }
   return { status: res.status, json, text };
 }
-const errText = (r) => (r.json && r.json.errors ? r.json.errors.map((e) => e.title + ': ' + e.detail).join(' / ') : r.text.slice(0, 300));
+export const errText = (r) => (r.json && r.json.errors ? r.json.errors.map((e) => e.title + ': ' + e.detail).join(' / ') : r.text.slice(0, 300));
 
 async function main() {
   say('## App Store Connect の準備の確認');

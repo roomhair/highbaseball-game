@@ -1,0 +1,22 @@
+# TestFlight の内部テストを用意する（グループ作成・あなたをテスターに追加・最新ビルドを配る）。手動で実行。
+# 公開リポジトリなので、ログにメールアドレスや名前は出さない。
+name: iOS TestFlight testers
+
+on:
+  workflow_dispatch:
+
+jobs:
+  testers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 内部テストの用意
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: node app/scripts/asc-testflight.mjs
