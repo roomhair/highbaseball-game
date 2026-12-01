@@ -20,29 +20,14 @@ AdMob の同意メッセージ公開／SKAdNetwork の一覧（50件）／総点
 | AdMob | 0 円 | 収益から Google が取り分を引く |
 
 ## 順番（上から）
-### A. Apple（お金を払う）
-1. Apple Account の二要素認証を有効にする。
-2. https://developer.apple.com/programs/enroll/ から**個人**で加入（本人確認・99 米ドル）。承認まで数日かかることがある。**ここが一番待ち時間が長いので最初に。**
-3. 承認後、App Store Connect →「契約、税金、および銀行業務」→ **無料アプリ**の契約に同意（有料アプリ契約は不要）。
-4. 「証明書、ID、プロファイル」→ Identifiers で Bundle ID `com.roomhaird.kyodatsukoukou` を登録（変えたいなら今）。
-5. App Store Connect →「新規 App」：iOS／名前「強奪高校野球」／日本語／上の Bundle ID／SKU は何でも。
-6. 「ユーザーとアクセス」→「統合」→ API キーを作る（アクセス権は **「Admin（管理）」**。「App 管理」だと、ビルド時の自動署名で証明書を作れず失敗することがある）。**Key ID・Issuer ID・.p8**（1回しか落とせない）と、**Team ID** を控える。
-
-### B. AdMob
-1. https://admob.google.com → アプリを追加（iOS／未掲載）→ **アプリ ID**。
-2. 広告ユニット2つ（バナー・インタースティシャル）→ **広告ユニット ID**。
-3. 「プライバシーとメッセージ」で **EU・英国の同意メッセージを作って公開**（しないと該当地域で広告が出ない）。
-4. 支払い情報の入力。
-5. app-ads.txt の中身（`google.com, pub-…`）をコピー。
-
-### C. GitHub の Secrets（7個）
-`roomhair/highbaseball-game` → Settings → Secrets and variables → Actions に、`APPLE_TEAM_ID`・`ASC_KEY_ID`・`ASC_ISSUER_ID`・`ASC_KEY_P8`・`ADMOB_APP_ID`・`ADMOB_BANNER_ID`・`ADMOB_INTERSTITIAL_ID`。
-**値をチャットに貼らないでください**（貼るのは Secrets の画面だけ）。
-
-### D. 私に伝えること（チャットで）
-* 「Secrets 入れた」
-* AdMob の **パブリッシャー ID**（`pub-…`。秘密ではありません）→ app-ads.txt を用意します
-* 本番反映の許可（引き継ぎの同期、プライバシーポリシー、app-ads.txt）。**許可を出すまで私は何も本番に出しません**
+### A〜D（承認後。2026-12-01 に手順を簡単にした）
+1. App Store Connect の API キーを作る（https://appstoreconnect.apple.com/access/integrations/api 、アクセスは「Admin」）。Issuer ID・キー ID・.p8 を控える。
+2. Team ID を控える（https://developer.apple.com/account の「メンバーシップの詳細」）。
+3. GitHub の Secrets に4つ入れる：`APPLE_TEAM_ID`・`ASC_KEY_ID`・`ASC_ISSUER_ID`・`ASC_KEY_P8`。
+   AdMob の ID は秘密ではないので `app/admob-ids.json` に置いた（Secrets に入れなくてよい）。
+4. 私が「iOS setup check」を動かす → API キーの確認と、Bundle ID `com.roomhaird.godatsukoukou` の登録を自動でやる。
+5. あなたが App Store Connect で「新規 App」を作る（API では作れない）。
+6. 私が TestFlight のビルドを動かす。
 
 ### E. 確認とテスト
 1. Actions → iOS TestFlight → Run workflow（production **オフ**）。失敗したらログを私に。

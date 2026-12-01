@@ -1,0 +1,34 @@
+# App Store Connect の準備を確かめ、Bundle ID が無ければ登録する（手動で実行。Actions → iOS setup check → Run workflow）。
+# 結果は、実行のページの「Summary」に日本語で出る。秘密の値はログに出さない。
+name: iOS setup check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: API キー・Bundle ID・アプリの確認
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set +e
+          node app/scripts/asc-setup.mjs
+          code=$?
+          # 2 = アプリがまだ無い（あなたの作業待ち）。失敗ではないが、目立つように注意を出す
+          if [ $code -eq 2 ]; then echo "::warning::App Store Connect にアプリを作ってください（Summary 参照）"; exit 0; fi
+          exit $code
+      - name: Team ID の形を確かめる
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [[ "$TEAM" =~ ^[A-Z0-9]{10}$ ]]; then echo "✅ APPLE_TEAM_ID は10文字の英数字です。" | tee -a "$GITHUB_STEP_SUMMARY"
+          else echo "❌ APPLE_TEAM_ID が10文字の英数字ではありません。" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; fi

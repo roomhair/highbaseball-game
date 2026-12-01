@@ -1,5 +1,5 @@
 {
-  "name": "kyodatsu-koukou-yakyu-ios",
+  "name": "godatsu-koukou-yakyu-ios",
   "version": "1.0.0",
   "private": true,
   "description": "強奪高校野球 iOSアプリ（Capacitor）。ブラウザ版（../highschool）を同梱して動かす。ブラウザ版そのものは変更しない。",

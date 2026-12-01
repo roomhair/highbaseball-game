@@ -1,17 +1,15 @@
 # iOSアプリをビルドして、App Store Connect（TestFlight）へアップロードする。手動で実行する（Actions → Run workflow）。
 #
-# ★ このワークフローは、リポジトリ側では実行していません（Apple の認証情報が無いため）。
-#   docs/ios/USER-TASKS.md の「Apple・AdMob 側の準備」を終えて、下の Secrets を登録してから動かします。
+# ★ 先に「iOS setup check」を動かして、API キーが使えること・Bundle ID・App Store Connect のアプリがあることを確かめる。
 #   最初は失敗することがあります。ログを見て直す前提です（docs/ios/TEST-REPORT.md 参照）。
 #
-# 必要な Secrets（Settings → Secrets and variables → Actions）
+# 必要な Secrets（Settings → Secrets and variables → Actions）は、Apple の4つだけ
 #   APPLE_TEAM_ID        … Apple Developer の Team ID（10文字）
 #   ASC_KEY_ID           … App Store Connect API キーの Key ID
 #   ASC_ISSUER_ID        … 同 Issuer ID
 #   ASC_KEY_P8           … API キー（.p8 ファイルの中身そのまま）
-#   ADMOB_APP_ID         … AdMob の「アプリID」（ca-app-pub-…~…）
-#   本番広告のとき（production = true）だけ：
-#   ADMOB_BANNER_ID / ADMOB_INTERSTITIAL_ID … AdMob の広告ユニットID（ca-app-pub-…/…）
+# AdMob のアプリID・広告ユニットIDは秘密ではないので、app/admob-ids.json に置いてある
+# （同じ名前の Secrets ADMOB_APP_ID / ADMOB_BANNER_ID / ADMOB_INTERSTITIAL_ID があれば、そちらを優先）。
 #
 # 公開リポジトリなので、macOS の実行時間は無料枠の対象（非公開だと有料）。
 name: iOS TestFlight
@@ -49,10 +47,15 @@ jobs:
           KID: ${{ secrets.ASC_KEY_ID }}
           ISS: ${{ secrets.ASC_ISSUER_ID }}
           P8: ${{ secrets.ASC_KEY_P8 }}
-          APPID: ${{ secrets.ADMOB_APP_ID }}
-          BAN: ${{ secrets.ADMOB_BANNER_ID }}
-          INT: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
+          S_APPID: ${{ secrets.ADMOB_APP_ID }}
+          S_BAN: ${{ secrets.ADMOB_BANNER_ID }}
+          S_INT: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
         run: |
+          # AdMob の ID は app/admob-ids.json（Secrets にあれば、そちらを優先）
+          APPID="${S_APPID:-$(node -p "require('./app/admob-ids.json').appId")}"
+          BAN="${S_BAN:-$(node -p "require('./app/admob-ids.json').banner")}"
+          INT="${S_INT:-$(node -p "require('./app/admob-ids.json').interstitial")}"
+          { echo "ADMOB_APP_ID=$APPID"; echo "HS_BANNER_ID=$BAN"; echo "HS_INTERSTITIAL_ID=$INT"; } >> "$GITHUB_ENV"
           miss=""
           for v in TEAM KID ISS P8 APPID; do [ -n "${!v}" ] || miss="$miss $v"; done
           if [ "$PROD" = "true" ]; then for v in BAN INT; do [ -n "${!v}" ] || miss="$miss $v"; done; fi
@@ -71,12 +74,10 @@ jobs:
         working-directory: app
         env:
           HS_ADS_MODE: ${{ inputs.production && 'prod' || 'test' }}
-          HS_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
-          HS_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
         run: |
           npm run build:www
           npx cap sync ios
-          ADMOB_APP_ID="${{ secrets.ADMOB_APP_ID }}" node scripts/patch-ios.mjs
+          node scripts/patch-ios.mjs
 
       - name: App Store Connect の API キーを置く
         env:

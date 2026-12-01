@@ -13,14 +13,14 @@
 ## 0. 先に決めること
 1. ★ **Apple Developer Program（年 99 米ドル）に加入してよいか。** App Store に出すには必須です（代替はありません）。
 2. アプリ名。既定は「強奪高校野球」（`app/capacitor.config.json`）。App Store で同名のアプリがあると使えないので、取れなければ「強奪高校野球 – 育成シミュレーション」のように足します。
-3. Bundle ID。既定は `com.roomhaird.kyodatsukoukou`（あとから変えられません。変えたいなら、最初のビルドの前に）。
+3. Bundle ID。既定は `com.roomhaird.godatsukoukou`（あとから変えられません。変えたいなら、最初のビルドの前に）。
 
 ## 1. Apple（個人で登録する場合）
 1. Apple Account（Apple ID）を用意し、**二要素認証**を有効にする。
 2. 「Apple Developer」アプリ（iPhone）か、https://developer.apple.com/programs/enroll/ から、Apple Developer Program に**個人**で登録。氏名・住所の確認、本人確認（身分証）、年会費の支払い。承認まで数日かかることがある。
 3. 承認後、App Store Connect（https://appstoreconnect.apple.com）で「契約、税金、および銀行業務」→ **無料アプリの契約**（Free Apps）に同意。広告収益は AdMob が払うので、Apple から売上を受け取る契約（有料アプリ契約）は、**今回は不要**。
 4. 「証明書、ID、プロファイル」→ **Identifiers** で、Bundle ID（上の値）を登録。
-5. App Store Connect → 「マイ App」→ **新規 App**：プラットフォーム iOS、名前、主言語＝日本語、Bundle ID、SKU（なんでもよい。例 `kyodatsu-ios`）。
+5. App Store Connect → 「マイ App」→ **新規 App**：プラットフォーム iOS、名前、主言語＝日本語、Bundle ID、SKU（なんでもよい。例 `godatsu-ios`）。
 6. App Store Connect → 「ユーザーとアクセス」→ 「統合」→ **App Store Connect API**：キーを1つ作る（アクセス権は **「Admin（管理）」**。「App 管理」だと、ビルド時の自動署名で証明書を作れず失敗することがある）。**Key ID・Issuer ID・.p8 ファイル**を控える（.p8 は1回しかダウンロードできない）。
 7. Team ID（Developer サイトの「メンバーシップの詳細」）を控える。
 
