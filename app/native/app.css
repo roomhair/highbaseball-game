@@ -19,7 +19,20 @@ html.is-app .container { padding-left: max(16px, env(safe-area-inset-left, 0px))
 html.is-app #screen-month .month-next { top: calc(66px + env(safe-area-inset-top, 0px)); }
 html.is-app .clockbadge { top: calc(62px + env(safe-area-inset-top, 0px)); }
 html.is-app .toast { bottom: calc(76px + var(--ad-h, 0px)); }
-html.is-app .modal__panel { margin-bottom: calc(var(--ad-h, 0px)); }
+/* ダイアログ（選手の詳細・オーダー変更など）：時刻やダイナミックアイランド、ホームバー、広告に重ならないよう、
+   上下に安全領域ぶんの余白を取り、その内側に収める。×ボタンが押しやすい位置に来る */
+html.is-app .modal, html.is-app .modal[data-kind="lineup"] {
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 10px calc(env(safe-area-inset-bottom, 0px) + var(--ad-h, 0px) + 10px);
+}
+html.is-app .modal__panel, html.is-app .modal[data-kind="lineup"] .modal__panel {
+  margin-bottom: 0;
+  max-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--ad-h, 0px) - 20px);
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--ad-h, 0px) - 20px);
+}
+/* 中身の少ない画面（大会の開幕など）：上に詰まって下が空かないよう、画面の高さいっぱいを使い、
+   中身は上下の中ほどに置き、下の案内（フッター）は画面の下端に置く */
+html.is-app body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+html.is-app main#app { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; }
 /* 「ブラウザ版の案内」は、アプリの中では出さない */
 html.is-app .app-promo { display: none !important; }
 
