@@ -9,7 +9,14 @@ html.is-app body {
   -webkit-touch-callout: none;
   -webkit-user-select: none; user-select: none;
   touch-action: manipulation;
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ad-h, 0px));
+  padding-bottom: var(--ad-h, 0px);
+}
+/* いちばん下の案内（フッター）は、ホームバーの下まで色をつなげる（下に白い帯が出ないように） */
+html.is-app .site-footer { padding-bottom: calc(44px + env(safe-area-inset-bottom, 0px)); }
+/* 広告バナーはホームバーのすぐ上に出る。バナーの下（ホームバーの帯）に、後ろの画面が透けないよう塗る */
+html.is-app.has-banner body::after {
+  content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: env(safe-area-inset-bottom, 0px);
+  background: #0b1d46; z-index: 60; pointer-events: none;
 }
 html.is-app input, html.is-app textarea { -webkit-user-select: text; user-select: text; }
 /* 上のバー：ステータスバー（時刻・電波）と重ならないように */
@@ -17,7 +24,9 @@ html.is-app .appbar { padding-top: env(safe-area-inset-top, 0px); }
 html.is-app .container { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 /* ダイアログ・月の成果の「次へ」など、画面に固定した部品も安全領域の内側へ */
 html.is-app #screen-month .month-next { top: calc(66px + env(safe-area-inset-top, 0px)); }
-html.is-app .clockbadge { top: calc(62px + env(safe-area-inset-top, 0px)); }
+/* 日付のバッジは、上のバーの中（タイトルとボタンのあいだ）に置く。画面の見出しや中身に重ならない */
+html.is-app .clockbadge { top: calc(env(safe-area-inset-top, 0px) + 11px); left: auto; right: 100px; z-index: 45; }
+@media (max-width: 359px) { html.is-app .clockbadge { top: calc(62px + env(safe-area-inset-top, 0px)); left: 8px; right: auto; z-index: 30; } }
 html.is-app .toast { bottom: calc(76px + var(--ad-h, 0px)); }
 /* ダイアログ（選手の詳細・オーダー変更など）：時刻やダイナミックアイランド、ホームバー、広告に重ならないよう、
    上下に安全領域ぶんの余白を取り、その内側に収める。×ボタンが押しやすい位置に来る */

@@ -55,7 +55,10 @@
   };
 
   function setAdHeight(h) {
-    try { document.documentElement.style.setProperty('--ad-h', (h > 0 ? h : 0) + 'px'); } catch (e) { /* 何もしない */ }
+    try {
+      document.documentElement.style.setProperty('--ad-h', (h > 0 ? h : 0) + 'px');
+      document.documentElement.classList.toggle('has-banner', h > 0);     // バナーの下（ホームバーの帯）を塗るため
+    } catch (e) { /* 何もしない */ }
   }
 
   /* ---------- 広告の同意を、あとから変える入口（設定画面の一番下） ---------- */
