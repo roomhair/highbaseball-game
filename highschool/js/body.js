@@ -179,6 +179,10 @@ const Body = (() => {
   /* 身長の伸び（cm）。1→2年、2→3年。早熟は小さく、晩成は大きい */
   const HT_GROW = { 1: 2.6 * SCALE, 2: 1.3 * SCALE, 3: 0.4 * SCALE };
   const HT_TYPE_FACTOR = { '-1': 0.5, '0': 1.0, '1': 1.6 };
+  /* ごくまれな急成長（新しく作る選手）。高校のあいだのどこか1年間で、ふだんの伸びとは別に何cmか伸びる。
+     この伸びは、190cmを超えたときの伸びにくさを受けない（200cmが絶対の上限）。
+     目安：新入生を50年ぶん（約430人）3年間育てると、200cmに届く選手が1人出るくらい */
+  const HT_SPURT = { p: 0.01, min: 15, max: 25, len: 12 };      // 100人に1人、1年間で15〜25cm
 
   /** その選手の能力として画面に出るもの（投手は球速・制球・スタミナだけ。守備や打撃は体格では動かさない） */
   function statKeysOf(p) {
@@ -601,6 +605,8 @@ const Body = (() => {
       wt: Math.round(wt * 10) / 10,
       phys: RNG.clamp(RNG.gauss() * PHYS_SD, -2.6, 2.6),
       htType: r < 0.25 ? -1 : (r < 0.75 ? 0 : 1),
+      htSpurt: RNG.rand() < HT_SPURT.p
+        ? { after: Math.floor(RNG.rand() * ((3 - g) * 12 + 13)), amt: HT_SPURT.min + RNG.rand() * (HT_SPURT.max - HT_SPURT.min) } : null,
       wtTrend: RNG.clamp(0.3 + RNG.gauss() * 0.8, -1.5, 1.8),
       wtResp: RNG.clamp(0.8 + RNG.gauss() * 0.5, -0.2, 1.4),
       growth: rollGrowth(kk, (ht - refH) / HT_SD),
@@ -616,6 +622,7 @@ const Body = (() => {
     p.tilt = parts.tilt || null;
     p.bodyT = NOW; p.bodyLog = []; p.bodyV = BODY_VER;
     p.hz0 = hz(p); p.wref = 2;
+    p.htSpurt = parts.htSpurt ? { t0: p.bodyT + parts.htSpurt.after, len: HT_SPURT.len, per: parts.htSpurt.amt / HT_SPURT.len } : null;
     p.bw = null; giveGrowth(p, parts.growth);
     p.ind = null; p.cap0 = null; p.capBT = null; p.capUp = {}; giveTraits(p);
     p.zW0 = zW(p); p.zWs = p.zW0;
@@ -799,7 +806,8 @@ const Body = (() => {
     const grow = Math.max(0, (HT_GROW[gEff] != null ? HT_GROW[gEff] : 0.3) * HT_TYPE_FACTOR[String(p.htType || 0)] * bh / 12 + RNG.norm(0, 0.05));
     const htOld = p.ht, wtOld = p.wt;
     const h0 = htOld / 100;
-    p.ht = Math.min(htOld + grow * htGrowEase(htOld), Math.max(htOld, HT_HARD_CAP));     // 190cmを超えると伸びにくい（195cmでほぼ止まる）
+    const sp = p.htSpurt, spurt = sp && to > sp.t0 && to <= sp.t0 + sp.len ? sp.per : 0;     // ごくまれな急成長の1年間
+    p.ht = Math.min(htOld + grow * htGrowEase(htOld) + spurt, Math.max(htOld, HT_HARD_CAP));     // 190cmを超えると伸びにくい（195cmでほぼ止まる）
     const h1 = p.ht / 100;
     /* 標準の体格の変化（学年が上がるぶん＋身長が伸びたぶん） */
     const posNew = posOf(g, to);
@@ -910,6 +918,7 @@ const Body = (() => {
   }
 
   return {
+    _htSpurt: HT_SPURT,    // 調整・確認用（ゲームの中では使わない）
     STAT_KEYS, DIR_H, HT_SD, OFF_K, VELO_K, GM_K,
     roll, attach, applyChange, ensure, stepMonth, advanceTo, setWeight, label,
     noteGrowth, noteTraining, setNow, now, monthIdx, monthOf, yearOf, START_YEAR, rollTilt,
