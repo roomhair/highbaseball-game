@@ -83,7 +83,7 @@ const Body = (() => {
       OLD_REFS[v].bmi[g] = JP_WT_PREV[g] * sc / Math.pow(JP_HT[g] * sc / 100, 2);
     });
   });
-  const HT_MIN = 155;           // 身長の下限（cm）。上限は HT_PROFILE_DEFAULT（自校・新入生190cm）と HT_HARD_CAP（200cm）
+  const HT_MIN = 160;           // 身長の下限（cm）。作るときの上限は HT_PROFILE_DEFAULT（自校・新入生190cm）、絶対の上限は HT_HARD_CAP（200cm）
   const BODY_VER = 6;           // 体格の基準の版（日本の平均の倍率を変えたら上げる）。これより前の選手は ensure で直す
   const HT_SD = 6.9;            // 身長の標準偏差の目安（cm）。能力への効きを標準化するときの単位
   /* 選手を作るときの身長のばらつき（cm）。高い側と低い側で幅を変えてある。
@@ -101,6 +101,9 @@ const Body = (() => {
   let htProfile = HT_PROFILE_DEFAULT;
   function setHtProfile(pr) { htProfile = pr || HT_PROFILE_DEFAULT; }
   const HT_HARD_CAP = 200;      // これを超える身長は、保存データの選手でも直す
+  /* 身長の伸びやすさ。190cmまではそのまま。超えると急に伸びにくくなり、
+     193cmで半分以下、195cmでほぼ伸びず、198cmではまったく伸びない */
+  function htGrowEase(h) { if (h <= 190) return 1; const x = (h - 190) / 2.9; return Math.exp(-x * x); }
   const PHYS_SD = 1.0;          // 身体能力の標準偏差
   const OFF_K = 3.2;            // idx 1 あたりに足す能力値（1〜100の能力）
   const VELO_K = 2.0;           // idx 1 あたりに足す球速（km/h）
@@ -577,10 +580,11 @@ const Body = (() => {
     const posKey = kk === 'pitcher' ? 'P' : (pos || 'LF');
     const refH = refHtAt(kk, g, NOW), refB = bmiRefAt(g, NOW);
     /* 身長は、端が切れない正規分布から引く。上限は設けない（2mを超える選手も、
-       きわめて小さい確率で出うる）。下限だけ155cm */
+       きわめて小さい確率で出うる）。下限は160cm（下回ったぶんは、下限のすぐ上にばらけさせる） */
     const zt = Math.sqrt(-2 * Math.log(1 - RNG.rand())) * Math.cos(2 * Math.PI * RNG.rand());
     const cap = htProfile.cap;
-    let ht = Math.max(HT_MIN, refH + posHt(posKey) - HT_SHIFT + zt * htProfile.sd * (zt > 0 ? (RNG.rand() < HT_UP_WIDE_P ? HT_UP_WIDE_SD : HT_UP_SD) : HT_DOWN_SD));
+    let ht = refH + posHt(posKey) - HT_SHIFT + zt * htProfile.sd * (zt > 0 ? (RNG.rand() < HT_UP_WIDE_P ? HT_UP_WIDE_SD : HT_UP_SD) : HT_DOWN_SD);
+    if (ht < HT_MIN) ht = HT_MIN + RNG.rand() * 2;     // 下限を下回ったぶんは、下限のすぐ上にばらけさせる
     if (ht > cap) ht = cap - RNG.rand() * 3;          // 上限をこえたぶんは、上限のすぐ下にばらけさせる
     const bmi = refB + posBmi(posKey) + RNG.norm(0, 2.0 / SCALE);
     const wt = bmi * Math.pow(ht / 100, 2);
@@ -789,7 +793,7 @@ const Body = (() => {
     const grow = Math.max(0, (HT_GROW[gEff] != null ? HT_GROW[gEff] : 0.3) * HT_TYPE_FACTOR[String(p.htType || 0)] * bh / 12 + RNG.norm(0, 0.05));
     const htOld = p.ht, wtOld = p.wt;
     const h0 = htOld / 100;
-    p.ht = Math.min(htOld + grow, Math.max(htOld, p.htCap || HT_HARD_CAP));      // 作ったときの上限は超えて伸びない
+    p.ht = Math.min(htOld + grow * htGrowEase(htOld), Math.max(htOld, HT_HARD_CAP));     // 190cmを超えると伸びにくい（195cmでほぼ止まる）
     const h1 = p.ht / 100;
     /* 標準の体格の変化（学年が上がるぶん＋身長が伸びたぶん） */
     const posNew = posOf(g, to);
