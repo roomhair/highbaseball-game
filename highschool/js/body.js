@@ -83,7 +83,7 @@ const Body = (() => {
       OLD_REFS[v].bmi[g] = JP_WT_PREV[g] * sc / Math.pow(JP_HT[g] * sc / 100, 2);
     });
   });
-  const HT_MIN = 155;           // 身長の下限（cm）。上限は設けない
+  const HT_MIN = 155;           // 身長の下限（cm）。上限は HT_PROFILE_DEFAULT（自校・新入生190cm）と HT_HARD_CAP（200cm）
   const BODY_VER = 6;           // 体格の基準の版（日本の平均の倍率を変えたら上げる）。これより前の選手は ensure で直す
   const HT_SD = 6.9;            // 身長の標準偏差の目安（cm）。能力への効きを標準化するときの単位
   /* 選手を作るときの身長のばらつき（cm）。高い側と低い側で幅を変えてある。
