@@ -101,9 +101,13 @@ const Body = (() => {
   let htProfile = HT_PROFILE_DEFAULT;
   function setHtProfile(pr) { htProfile = pr || HT_PROFILE_DEFAULT; }
   const HT_HARD_CAP = 200;      // これを超える身長は、保存データの選手でも直す
-  /* 身長の伸びやすさ。190cmまではそのまま。超えると急に伸びにくくなり、
-     193cmで半分以下、195cmでほぼ伸びず、198cmではまったく伸びない */
-  function htGrowEase(h) { if (h <= 190) return 1; const x = (h - 190) / 2.9; return Math.exp(-x * x); }
+  /* 身長の伸びやすさ。190cmまではそのまま。超えると急に伸びにくくなり、193cmで3分の1ほど、
+     195cmで5%ほど。そこから先も0にはせず、1%まで少しずつ下げる（200cmまでは、ごくまれに届きうる） */
+  function htGrowEase(h) {
+    if (h <= 190) return 1;
+    if (h <= 195) { const x = (h - 190) / 2.9; return Math.exp(-x * x); }
+    return Math.max(0.01, 0.051 - (h - 195) * 0.01);
+  }
   const PHYS_SD = 1.0;          // 身体能力の標準偏差
   const OFF_K = 3.2;            // idx 1 あたりに足す能力値（1〜100の能力）
   const VELO_K = 2.0;           // idx 1 あたりに足す球速（km/h）
