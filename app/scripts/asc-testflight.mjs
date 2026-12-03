@@ -78,6 +78,18 @@ async function main() {
   }
 
   // 3. ビルド（新しいものから。状態を表に出し、配れるものはすべてグループに入れる）
+  /* --wait <ビルド番号>：アップロード直後に呼ばれたとき、そのビルドの処理が終わるまで待つ（最大30分） */
+  const wi = process.argv.indexOf('--wait');
+  if (wi > 0) {
+    const want = process.argv[wi + 1];
+    for (let i = 0; i < 60; i++) {
+      const w = await api(t, 'GET', '/v1/builds?filter[app]=' + app.id + '&filter[version]=' + encodeURIComponent(want) + '&limit=5');
+      const bw = w.status === 200 && (w.json.data || [])[0];
+      if (bw && bw.attributes.processingState === 'VALID') { say('✅ ビルド ' + want + ' の処理が終わりました。'); break; }
+      if (bw && ['FAILED', 'INVALID'].includes(bw.attributes.processingState)) { say('❌ ビルド ' + want + ' の処理に失敗しました（' + bw.attributes.processingState + '）。'); break; }
+      await new Promise((r) => setTimeout(r, 30000));
+    }
+  }
   const bs = await api(t, 'GET', '/v1/builds?filter[app]=' + app.id + '&sort=-uploadedDate&limit=30&include=buildBetaDetail,preReleaseVersion');
   if (bs.status !== 200) { say('❌ ビルドの一覧を読めませんでした（' + bs.status + '）。 ' + errText(bs)); finish(1); }
   const builds = bs.json.data || [];

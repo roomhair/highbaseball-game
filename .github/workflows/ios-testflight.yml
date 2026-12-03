@@ -28,7 +28,7 @@ on:
 jobs:
   build:
     runs-on: macos-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -150,3 +150,15 @@ jobs:
               echo "| 広告 | テスト広告（TestFlight の確認用。**審査には出さない**） |"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-node@v4
+        if: success()
+        with:
+          node-version: 22
+      - name: TestFlight のテストのグループに入れる（処理が終わるまで待つ）
+        if: success()
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: node app/scripts/asc-testflight.mjs --wait "${{ github.run_number }}"
