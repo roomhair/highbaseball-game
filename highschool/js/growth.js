@@ -165,7 +165,8 @@ const Growth = (() => {
         if (st.key === 'traj') { growTraj(p, share, ups); return; }
         const before = p[st.key];
         /* 伸びやすさ（体格と個体差）で量が変わり、その能力の上限は超えない */
-        const add = Math.min(G.MAX_STEP, Body.room(p, st.key), gainFor(before, share * Body.ease(p, st.key), Body.ceil(p, st.key)));
+        /* 天才の能力は、1試合の上がり幅の上限も大きい */
+        const add = Math.min(Body.isGenius(p, st.key) ? G.MAX_STEP + 4 : G.MAX_STEP, Body.room(p, st.key), gainFor(before, share * Body.ease(p, st.key), Body.ceil(p, st.key)));
         if (add > 0) {
           p[st.key] = Body.stat(p, st.key, before + add);
           if (p[st.key] > before) {

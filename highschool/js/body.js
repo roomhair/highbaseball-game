@@ -786,7 +786,8 @@ const Body = (() => {
     statKeysOf(p).forEach((key) => {
       if (p[key] == null) return;
       const rate = key === 'velo' ? PRACTICE_RATE * 0.7 : PRACTICE_RATE;
-      if (!RNG.chance(Math.min(0.3, rate * RNG.clamp(ease(p, key), 0.6, 2)))) return;
+      const gen = isGenius(p, key);     // 天才の能力は、日々の伸びも起きやすい（ふつうの頭打ちを超える）
+      if (!RNG.chance(Math.min(gen ? 0.55 : 0.3, rate * RNG.clamp(ease(p, key), 0.6, gen ? 5 : 2)))) return;
       if (p.cap0 && p[key] >= Math.floor(capOf(p, key))) return;
       const before = p[key];
       p[key] = stat(p, key, before + 1);

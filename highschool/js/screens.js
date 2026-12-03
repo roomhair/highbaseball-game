@@ -1097,11 +1097,12 @@ const Screens = (() => {
     return a ? a + 'へ' : fallback;
   }
 
-  function monthResult(state, m, onNext, nextLabel) {
-    const label = monthLabel(m.from, m.to);
+  function monthResult(state, m, onNext, nextLabel, opt) {
+    const label = (opt && opt.title) || monthLabel(m.from, m.to);
     UI.el('btn-month-next').textContent = (nextLabel || '次へ') + ' ›';
     UI.el('month-title').textContent = label;
-    UI.html('month-body', cardsHtml(m.cards, m.snap.base, m.snap.train));
+    UI.html('month-body', (opt && opt.lead ? '<p class="month-lead">' + esc(opt.lead) + '</p>' : '') +
+      cardsHtml(m.cards, m.snap.base, m.snap.train));
     wireNames(UI.el('month-body'), state);
     UI.el('btn-month-next').onclick = onNext;
     UI.show('screen-month');

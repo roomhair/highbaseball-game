@@ -212,7 +212,9 @@ const Training = (() => {
   /** 上がり幅。額面（効き目の段階）に、伸びやすさとランダムを掛け、上限までの余裕で止める */
   function statAmount(p, key, power, room, share) {
     const base = (key === 'velo' ? range(power.velo) : range(power.stat)) * (share || 1);
-    const f = RNG.clamp(RNG.clamp(0.6 + 0.4 * Body.ease(p, key), 0.5, 1.7) * RNG.clamp(RNG.norm(1, 0.3), 0.4, 1.8), 0.4, 1.4);
+    /* 天才の能力は、ふつうの頭打ち（1.4倍）を超えて、2.4倍まで伸びる */
+    const gen = Body.isGenius(p, key);
+    const f = RNG.clamp(RNG.clamp(0.6 + 0.4 * Body.ease(p, key), 0.5, gen ? 2.8 : 1.7) * RNG.clamp(RNG.norm(1, 0.3), 0.4, 1.8), gen ? 1.3 : 0.4, gen ? 2.4 : 1.4);
     /* 1回の特訓で1つの能力が上がるのは、どんなに当たりでも25まで（球速は10km/hまで） */
     const most = key === 'velo' ? 10 : 25;
     return Math.min(room, most, Math.max(1, Math.round(base * f)));

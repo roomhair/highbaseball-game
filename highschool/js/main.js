@@ -501,6 +501,18 @@ const Game = (() => {
     if (kind === 'national') addPrestige(R.NATIONAL_BONUS);
     else if (kind === 'fallJingu') addPrestige(R.JINGU_BONUS);
     else if (kind === 'spring') addPrestige(R.SPRING_BONUS);
+    /* 秋の県大会は、1回戦と準々決勝を試合を見せずに流し（必ず勝ち上がる）、準決勝から戦う */
+    if (kind === 'fallPref' && state.mode !== 'soccer') {
+      const base = autoFallRounds();
+      state.fallAdvance = { base };
+      state.phase = 'fall-advance';
+      save();
+      flushMonth(() => {
+        showFallAdvance();
+        UI.curtain('<b>' + UI.esc(tourLabel()) + '</b><span>開幕</span>', function () {});
+      }, tourLabel() + 'へ');
+      return;
+    }
     state.phase = 'opening';
     save();
     /* 先に開幕画面を描いてから幕を下ろす。幕が開いたときに
@@ -509,6 +521,80 @@ const Game = (() => {
       Screens.opening(state);
       UI.curtain('<b>' + UI.esc(tourLabel()) + '</b><span>開幕</span>', function () {});
     }, tourLabel() + 'へ');
+  }
+
+  /* ---------- 秋の県大会の勝ち上がり ----------
+     1回戦・準々決勝は、ふつうの試合と同じしくみで裏で戦い（成績・成長・記録はそのまま残る）、
+     勝つまで同じ試合をやり直す（＝必ず勝ち上がる）。強奪チャレンジは無い。
+     戻り値は、勝ち上がる前の能力（成長のまとめに使う） */
+  const FALL_AUTO_ROUNDS = 2;
+  function autoFallRounds() {
+    const base = Screens.snapStats(state.team);
+    const pitName = (team, key) => {
+      const q = (team.pitchers || []).find((x) => x.game && x.game[key]);
+      return q ? q.name : '';
+    };
+    for (let k = 0; k < FALL_AUTO_ROUNDS && state.tour.index < state.tour.rounds.length - 2; k++) {
+      const round = Tournament.currentRound(state.tour);
+      Team.ensurePlayable(state.team);
+      const opp0 = Tournament.buildOpponent(state.tour);
+      opp0.__round = state.tour.index;
+      tireOpponent(opp0);
+      const keepTeam = clone(state.team), keepOpp = clone(opp0);
+      let res = null, side = 'home', team = null, opp = null, my = null, op = null;
+      for (let tries = 0; tries < 200; tries++) {
+        team = clone(keepTeam); opp = clone(keepOpp);
+        side = RNG.chance(0.5) ? 'home' : 'away';
+        const live = Sim.live(side === 'away' ? team : opp, side === 'away' ? opp : team, { noCold: false });
+        let guard = 0;
+        while (live.next() && guard++ < 20000) { /* 最後まで流す */ }
+        res = live.result;
+        my = side === 'away' ? res.away : res.home;
+        op = side === 'away' ? res.home : res.away;
+        if (my.runs > op.runs) break;
+      }
+      /* 200回やり直しても勝てないことはまず無いが、そのときも勝ち上がったことにする（点数は入れ替えて記録） */
+      const won = my.runs > op.runs;
+      const mine = won ? my.runs : Math.max(my.runs, op.runs) + (my.runs === op.runs ? 1 : 0);
+      const theirs = won ? op.runs : Math.min(my.runs, op.runs);
+      state.team = team;
+      addPrestige(CONFIG.SCHOOL_RANK.WIN);
+      const ctx = {
+        year: state.year, tourLabel: state.tour.kind, tourName: tourLabel(), roundName: round.name,
+        oppName: opp.name, win: true, walkoff: !!res.walkoff && side === 'home', log: res.log, mySide: side,
+      };
+      Growth.afterGame(state.team, ctx);
+      Growth.afterGame(opp, Object.assign({}, ctx, { win: false, oppName: team.name, walkoff: !!res.walkoff && side === 'away', mySide: side === 'away' ? 'home' : 'away' }));
+      Growth.commitStats(state.team);
+      Growth.commitStats(opp);
+      Team.restPitchers(state.team);
+      state.tour.games++;
+      state.tour.runsFor += mine;
+      state.tour.runsAgainst += theirs;
+      (state.tour.log = state.tour.log || []).push({
+        round: round.name, opp: opp.name, my: mine, op: theirs, win: true,
+        cold: !!res.cold, walkoff: ctx.walkoff, inn: res.innings || 9,
+        wp: pitName(state.team, 'w') || pitName(opp, 'w'), lp: pitName(opp, 'l') || pitName(state.team, 'l'),
+        hr: (state.team.batters || []).filter((x) => x.game && x.game.hr).map((x) => x.name + (x.game.hr > 1 ? x.game.hr + '本' : '')),
+      });
+      state.tour.rounds[state.tour.index].done = true;
+      state.tour.index++;
+    }
+    state.opponent = null;
+    return base;
+  }
+
+  /** 勝ち上がりのまとめ。そのあいだの選手の成長をまとめて出し、「準決勝へ」で試合前の画面へ */
+  function showFallAdvance() {
+    const fa = state.fallAdvance || { base: Screens.snapStats(state.team) };
+    const now = Body.now();
+    shownMonthT = now;      // 左上の年月は、いまの月（秋の県大会の月）
+    const r = Tournament.currentRound(state.tour);
+    Screens.monthResult(state,
+      { from: now, to: now + 1, snap: { base: fa.base, train: {} }, cards: Screens.statCards(state.team) },
+      () => { state.fallAdvance = null; toPregame(); },
+      (r ? r.name : '準決勝') + 'へ',
+      { title: tourLabel(), lead: state.team.name + 'は順調に勝ち進んだ。' });
   }
 
   /** 勝ち上がるほど、相手の投手も連戦で疲れている。自軍の先発の疲れ（staminaCarry）を目安に、
@@ -1471,6 +1557,7 @@ const Game = (() => {
       case 'training': Screens.training(state); break;
       case 'training-result': flushMonth(trainingDone, trainingNextLabel()); break;      // 特訓の成果の画面は無い。月の成果のあと、次へ
       case 'opening': Screens.opening(state); break;
+      case 'fall-advance': showFallAdvance(); break;
       case 'pregame': Screens.pregame(state, { onChange: save }); break;
       /* 試合の途中で閉じたときは、同じ試合の同じところから続ける */
       case 'game': resumeGame(); break;
