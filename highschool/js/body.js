@@ -800,8 +800,8 @@ const Body = (() => {
       p[key] = stat(p, key, before + 1);
       if (p[key] !== before) changed[key] = (changed[key] || 0) + (p[key] - before);
     });
-    /* 投手は、低い確率で変化球も1つ上がる（1か月あたり1.5%。2026-12 に少しだけ足した） */
-    if (p.kind === 'pitcher' && Array.isArray(p.pitches) && RNG.chance(0.015)) {
+    /* 投手は、低い確率で変化球も1つ上がる（1か月あたり9%） */
+    if (p.kind === 'pitcher' && Array.isArray(p.pitches) && RNG.chance(0.09)) {
       const rm = p.pitches.filter((q) => q.level < 7);
       if (rm.length) {
         const q = RNG.pick(rm);

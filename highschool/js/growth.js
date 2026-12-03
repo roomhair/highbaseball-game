@@ -61,7 +61,7 @@ const Growth = (() => {
   }
 
   /* 試合で投げた投手の、変化球が別枠で1つ上がる確率（1試合あたり） */
-  const PITCH_EXTRA_GAME = 0.025;
+  const PITCH_EXTRA_GAME = 0.10;
 
   const VIRTUAL_PIT_STATS = [
     { key: 'velo', label: '球速', virtual: true },
