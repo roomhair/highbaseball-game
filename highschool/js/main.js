@@ -580,6 +580,16 @@ const Game = (() => {
       state.tour.rounds[state.tour.index].done = true;
       state.tour.index++;
     }
+    /* 裏で戦った2試合は、試合のしくみ上、エースが続けて投げがちで、エースだけが疲れて残る。
+       実際には投手陣で分け合って投げたはずなので、疲れを投手陣に満遍なく（少しばらつかせて）割り振る。
+       起用順の上位4人は体力（画面の数字）45〜85%、それ以外は80〜100% */
+    const order = (state.team.pitcherOrder && state.team.pitcherOrder.length ? state.team.pitcherOrder : state.team.rotation) || [];
+    const ranked = order.map((id) => Team.find(state.team, id)).filter(Boolean);
+    state.team.pitchers.forEach((q) => { if (ranked.indexOf(q) < 0) ranked.push(q); });
+    ranked.forEach((q, i) => {
+      const shown = i < 4 ? 0.45 + RNG.rand() * 0.40 : 0.80 + RNG.rand() * 0.20;      // 画面の体力の数字（0〜1）
+      q.staminaCarry = (1 - shown) * 0.8 * (Sim.capacityOf(q) + 18);
+    });
     state.opponent = null;
     return base;
   }
