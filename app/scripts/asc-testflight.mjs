@@ -71,13 +71,37 @@ async function main() {
     } else { say('❌ テスターを追加できませんでした（' + c.status + '）。 ' + errText(c)); finish(1); }
   }
 
-  // 3. ビルド
-  const bs = await api(t, 'GET', '/v1/builds?filter[app]=' + app.id + '&sort=-uploadedDate&limit=1');
-  const build = bs.status === 200 && (bs.json.data || [])[0];
-  if (!build) { say('⏳ ビルドがまだ見つかりません。'); finish(0); }
-  const r = await api(t, 'POST', '/v1/betaGroups/' + group.id + '/relationships/builds', { data: [{ type: 'builds', id: build.id }] });
-  if (r.status === 204) say('✅ ビルド ' + build.attributes.version + ' をグループに入れました。');
-  else say('ℹ️ ビルド ' + build.attributes.version + ' は、すべてのビルドを配る設定で届きます（' + r.status + '）。');
+  // 3. ビルド（新しいものから。状態を表に出し、配れるものはすべてグループに入れる）
+  const bs = await api(t, 'GET', '/v1/builds?filter[app]=' + app.id + '&sort=-uploadedDate&limit=30&include=buildBetaDetail,preReleaseVersion');
+  if (bs.status !== 200) { say('❌ ビルドの一覧を読めませんでした（' + bs.status + '）。 ' + errText(bs)); finish(1); }
+  const builds = bs.json.data || [];
+  if (!builds.length) { say('⏳ ビルドがまだ見つかりません。'); finish(0); }
+  const inc = bs.json.included || [];
+  const detail = (b) => inc.find((x) => x.type === 'buildBetaDetails' && b.relationships.buildBetaDetail && b.relationships.buildBetaDetail.data && x.id === b.relationships.buildBetaDetail.data.id);
+  const ver = (b) => { const r = b.relationships.preReleaseVersion && b.relationships.preReleaseVersion.data; const v = r && inc.find((x) => x.id === r.id && x.type === 'preReleaseVersions'); return v ? v.attributes.version : '?'; };
+  const inGroup = await api(t, 'GET', '/v1/betaGroups/' + group.id + '/builds?limit=200');
+  const groupIds = new Set(inGroup.status === 200 ? (inGroup.json.data || []).map((x) => x.id) : []);
+  say('');
+  say('| バージョン | ビルド | 処理 | 期限切れ | 内部テストの状態 | 暗号化の申告 | グループ |');
+  say('|---|---|---|---|---|---|---|');
+  for (const b of builds) {
+    const d = detail(b);
+    say('| ' + ver(b) + ' | ' + b.attributes.version + ' | ' + b.attributes.processingState + ' | ' + (b.attributes.expired ? 'はい' : 'いいえ') + ' | ' +
+      (d ? d.attributes.internalBuildState : '?') + ' | ' + (b.attributes.usesNonExemptEncryption == null ? '未回答' : String(b.attributes.usesNonExemptEncryption)) + ' | ' + (groupIds.has(b.id) ? '入っている' : '—') + ' |');
+  }
+  say('');
+  for (const b of builds) {
+    if (b.attributes.expired || b.attributes.processingState !== 'VALID') continue;
+    /* 暗号化の申告が未回答なら、標準の暗号化だけ（使っていない）と答える */
+    if (b.attributes.usesNonExemptEncryption == null) {
+      const e = await api(t, 'PATCH', '/v1/builds/' + b.id, { data: { type: 'builds', id: b.id, attributes: { usesNonExemptEncryption: false } } });
+      say((e.status === 200 ? '✅' : '❌') + ' ビルド ' + b.attributes.version + '：暗号化の申告（' + e.status + '）' + (e.status === 200 ? '' : ' ' + errText(e)));
+    }
+    if (!groupIds.has(b.id)) {
+      const r = await api(t, 'POST', '/v1/betaGroups/' + group.id + '/relationships/builds', { data: [{ type: 'builds', id: b.id }] });
+      say((r.status === 204 ? '✅' : 'ℹ️') + ' ビルド ' + b.attributes.version + ' をグループへ（' + r.status + '）' + (r.status === 204 ? '' : ' ' + errText(r)));
+    }
+  }
   say('');
   say('iPhone の「TestFlight」アプリを開くか、届いた招待メールの「View in TestFlight」から、インストールしてください。');
   finish(0);
