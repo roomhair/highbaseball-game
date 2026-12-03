@@ -145,12 +145,15 @@ const Team = (() => {
     const pool = team.batters.slice();
     if (pool.length < 9) { team.lineup = []; autoRotation(team); return team; }
 
-    /* 守備を第一に見つつ、打てる選手を外に出さないよう打力も少し混ぜる。
-       指名打者は守備をしないので、守備の力は見ずに、打力だけで選ぶ。
+    /* 打撃を第一に組む。ただし捕手・遊撃・中堅は守備の要なので、守備の力も大きく見る。
+       ほかの場所は守備を少しだけ見る。どの場所でも、守備適性の低い場所には置きにくくする。
+       指名打者は守備をしないので、打力だけで選ぶ。
        そのため、指名打者にする選手の候補（打力の高い順）ごとに、残りの8人で守備を組み、
        全体でいちばん良くなる組み合わせを採る */
     const hitScore = (p) => p.meet * 0.4 + p.power * 0.45 + p.speed * 0.15;
-    const fieldValue = (p, posKey) => defScore(p, posKey) + Player.rating(p) * 0.25;
+    const DEF_W = { C: 0.9, SS: 0.9, CF: 0.75, '2B': 0.45, '3B': 0.35, RF: 0.3, LF: 0.25, '1B': 0.2 };
+    const fieldValue = (p, posKey) => hitScore(p) + defScore(p, posKey) * (DEF_W[posKey] || 0.3)
+      - Player.aptPenalty(p.apt ? p.apt[posKey] : 'G') * 0.5;
     const dhValue = (p) => defScore(p, 'DH') + hitScore(p) * 0.25;
     const dhCands = pool.slice().sort((a, b) => hitScore(b) - hitScore(a)).slice(0, 5);
     let bestPick = null;

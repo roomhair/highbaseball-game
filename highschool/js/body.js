@@ -792,6 +792,15 @@ const Body = (() => {
       p[key] = stat(p, key, before + 1);
       if (p[key] !== before) changed[key] = (changed[key] || 0) + (p[key] - before);
     });
+    /* 野手は、ごくまれに弾道も上がる。パワーが高いほど起こりやすい
+       （1か月あたり、パワー30以下で0.15%、50で約0.4%、70で約0.9%、100で1.2%ほど） */
+    if (p.kind !== 'pitcher' && p.traj != null && p.traj < 4) {
+      const pw = RNG.clamp(((p.power || 0) - 30) / 70, 0, 1);
+      if (RNG.chance(0.0015 + 0.0105 * Math.pow(pw, 1.6))) {
+        p.traj += 1;
+        changed.traj = (changed.traj || 0) + 1;
+      }
+    }
   }
 
   /** 1か月進める（その月に入るときの変化）。4月に入るときは、学年が上がった

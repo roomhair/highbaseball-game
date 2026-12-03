@@ -61,13 +61,15 @@ async function open(browser, opts, cfgPatch) {
   return { page, errs, external, ctx };
 }
 const names = (calls) => calls.map((c) => c[0]);
+/* 全画面広告は既定で出さない設定。仕組みそのものの確認では、テストの中だけ有効にする */
+const WITH_INT = 'Object.defineProperty(window,"HS_ADS_CONFIG",{configurable:true,set(v){v.interstitial.enabled=true;Object.defineProperty(window,"HS_ADS_CONFIG",{value:v,writable:true,configurable:true});},get(){return undefined}});';
 
 (async () => {
   const browser = await chromium.launch();
 
   console.log('1) 起動の順序（同意→追跡確認→初期化→全画面広告の準備→バナー）');
   {
-    const { page, errs, external } = await open(browser);
+    const { page, errs, external } = await open(browser, {}, WITH_INT);
     const calls = await page.evaluate(() => window.__calls);
     const n = names(calls);
     ok(n.indexOf('requestConsentInfo') < n.indexOf('trackingAuthorizationStatus') && n.indexOf('trackingAuthorizationStatus') < n.indexOf('requestTrackingAuthorization') && n.indexOf('requestTrackingAuthorization') < n.indexOf('initialize'), '順序: ' + n.slice(0, 8).join(' → '));
@@ -79,6 +81,16 @@ const names = (calls) => calls.map((c) => c[0]);
     ok(errs.length === 0, 'ページのエラーなし ' + JSON.stringify(errs));
     ok(external.length === 0, '外部への通信なし（AdSense・楽天が入っていない） ' + JSON.stringify(external.slice(0, 3)));
     ok(await page.evaluate(() => document.documentElement.classList.contains('is-app') && !document.querySelector('a[href^="../"]')), 'アプリ用の見た目で、相対リンクが残っていない');
+  }
+
+  console.log('1b) 既定の設定：全画面広告は出さない（操作を止める広告は入れない）');
+  {
+    const { page } = await open(browser);
+    await page.evaluate(() => { const s = window.HSNative.__state; s.started -= 3600000; s.weight = 99; });
+    const c = await page.evaluate(() => new Promise((res) => { let n = 0; window.HSNative.adBreak('season', () => { n++; }); setTimeout(() => res(n), 100); }));
+    const n = names(await page.evaluate(() => window.__calls));
+    ok(c === 1 && !n.includes('prepareInterstitial') && !n.includes('showInterstitial'), '全画面広告を準備も表示もせず、すぐ続きへ進む');
+    ok(n.includes('showBanner'), 'バナーは出す');
   }
 
   console.log('2) バナー：出さない画面・ダイアログのとき消す');
@@ -123,7 +135,7 @@ const names = (calls) => calls.map((c) => c[0]);
 
   console.log('3) 全画面広告の頻度');
   {
-    const { page } = await open(browser);
+    const { page } = await open(browser, {}, WITH_INT);
     const run = async (kind) => page.evaluate((k) => new Promise((res) => { let called = 0; window.HSNative.adBreak(k, () => { called++; }); setTimeout(() => res(called), 50); }), kind);
     // 起動直後（最短時間に届かない）は出さない。続きへは進む
     let called = await run('season');
@@ -170,13 +182,13 @@ const names = (calls) => calls.map((c) => c[0]);
     ok(!b.includes('showBanner'), '初期化に失敗したときはバナーを出さない');
   }
   {
-    const { page } = await open(browser, { showHang: true });
+    const { page } = await open(browser, { showHang: true }, WITH_INT);
     await page.evaluate(() => { const s = window.HSNative.__state; s.started -= 3600000; s.weight = 9; s.interstitialReady = true; });
     const r = await page.evaluate(() => new Promise((res) => { window.HSNative.adBreak('season', () => res('continued')); setTimeout(() => res('hung'), 1500); }));
     ok(r === 'hung', '（参考）広告から返事が来ないときは、見張り時間（既定120秒）で続きへ進む設計');
   }
   {
-    const { page } = await open(browser, {});
+    const { page } = await open(browser, {}, WITH_INT);
     await page.evaluate(() => { const s = window.HSNative.__state; s.started -= 3600000; s.weight = 9; s.interstitialReady = true; });
     const c = await page.evaluate(() => new Promise((res) => {
       let n = 0;

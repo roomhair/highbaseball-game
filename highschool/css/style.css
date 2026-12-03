@@ -2265,7 +2265,8 @@ a.appbar__title { text-decoration: none; }
 .guide__intro { margin-top: 8px; }
 
 /* レギュラー確約つきの新入生セット */
-.nm__lock { margin-right: 3px; font-weight: 900; color: #c9302c; }
+.nm__lock { margin-right: 3px; color: #c9302c; display: inline-flex; vertical-align: -2px; }
+.nm__lock svg { width: 12px; height: 12px; }
 .dataset__note { margin: 0; padding: 8px 14px 10px; font-size: 12px; font-weight: 700; color: #c9302c; }
 .lulock { font-size: 10px; padding: 0 5px; border-radius: 3px; background: #c9302c; color: #fff; font-weight: 800; }
 .pro__titles { margin: 4px 0 8px; font-size: 13px; line-height: 1.8; }
@@ -2440,6 +2441,7 @@ a.appbar__title { text-decoration: none; }
 .lupin { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-left: 6px; padding: 0;
   border: 1px solid var(--line, #c9d3e6); border-radius: 6px; background: transparent; color: var(--ink-mute, #6b7a99); cursor: pointer; vertical-align: middle; }
 .lupin.is-on { color: #b97800; background: #fff2c2; border-color: #e0a800; }
+.lupin.is-promise { color: #fff; background: #c9302c; border-color: #9b1f1b; }
 
 .luname { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
 .luname .lupin { margin-left: 0; flex: none; }
@@ -2495,3 +2497,6 @@ a.appbar__title { text-decoration: none; }
 /* 画面の下に一瞬出す知らせ */
 .toast { position: fixed; left: 50%; bottom: 76px; transform: translate(-50%, 12px); z-index: 90; max-width: min(92vw, 420px); padding: 10px 16px; border-radius: 10px; background: rgba(20, 30, 50, .94); color: #ffffff; font-size: 13px; font-weight: 700; line-height: 1.5; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; text-align: center; }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* 月の成果：弾道が上がったとき */
+.wtraj-up { font-style: normal; font-weight: 800; color: var(--good, #1a8a3a); }

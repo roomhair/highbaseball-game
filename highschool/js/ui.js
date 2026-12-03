@@ -289,7 +289,7 @@ const UI = (() => {
       : esc(p.name);
     return '<tr data-pid="' + p.id + '" class="prow' + (opts.mark ? ' is-' + opts.mark : '') + '">' +
       '<td class="c g' + p.grade + '">' + p.grade + '</td>' +
-      '<td class="nm">' + (opts.showBody && p.regularLock ? '<span class="nm__lock" title="1年生からレギュラー確約が条件">※</span>' : '') + nm + (p.genius && !p.animal ? '<em class="gen-mark" title="天才">★</em>' : '') + (p.awakened ? '<em class="awake-dot" title="覚醒">◆</em>' : '') +
+      '<td class="nm">' + (opts.showBody && p.regularLock ? '<span class="nm__lock" title="1年生からのレギュラー確約を約束した選手">' + lockIcon(true) + '</span>' : '') + nm + (p.genius && !p.animal ? '<em class="gen-mark" title="天才">★</em>' : '') + (p.awakened ? '<em class="awake-dot" title="覚醒">◆</em>' : '') +
         /* チーム作り・新入生選びでは、名前の下に身長・体重を小さく添える */
         (opts.showBody && p.ht != null ? '<small class="nm__body">' + Math.round(p.ht) + 'cm・' + Math.round(p.wt) + 'kg</small>' : '') + '</td>' +
       role +
@@ -889,9 +889,12 @@ const UI = (() => {
         '</span>' +
         '<span class="lumain">' +
           '<span class="luname"><button type="button" class="linkbtn pname" data-pid="' + p.id + '">' + esc(p.name) + '</button>' +
-          '<button type="button" class="lupin' + (p.pinned ? ' is-on' : '') + '" data-pid="' + p.id + '" aria-pressed="' + (p.pinned ? 'true' : 'false') + '"' +
-            ' title="' + (p.pinned ? '鍵を外す' : '鍵を付ける（おまかせでも、必ずスタメンに入れる）') + '">' + lockIcon(!!p.pinned) + '</button></span>' +
-          '<span class="tiny">' + p.grade + '年 ' + handMark(p) + bodyTiny(p) + (p.regularLock ? ' <b class="lulock">確約</b>' : '') + '</span>' +
+          (p.regularLock
+            /* レギュラーを約束した選手は、赤い閉じた鍵。外せない（押すと理由を出す） */
+            ? '<button type="button" class="lupin is-on is-promise" data-pid="' + p.id + '" aria-pressed="true" title="レギュラーを約束した選手">' + lockIcon(true) + '</button></span>'
+            : '<button type="button" class="lupin' + (p.pinned ? ' is-on' : '') + '" data-pid="' + p.id + '" aria-pressed="' + (p.pinned ? 'true' : 'false') + '"' +
+              ' title="' + (p.pinned ? '鍵を外す' : '鍵を付ける（おまかせでも、必ずスタメンに入れる）') + '">' + lockIcon(!!p.pinned) + '</button></span>') +
+          '<span class="tiny">' + p.grade + '年 ' + handMark(p) + bodyTiny(p) + '</span>' +
         '</span>' +
         '<span class="lustats lustats--row">' + trajIcon(p.traj) +
           [['ミ', p.meet], ['パ', p.power], ['走', p.speed], ['肩', p.arm], ['守', p.field], ['捕', p.catch]].map((x) =>
@@ -1105,7 +1108,9 @@ const UI = (() => {
       body.querySelectorAll('.lupin').forEach((b) => b.addEventListener('click', () => {
         const p = Team.find(team, b.dataset.pid);
         if (!p) return;
-        if (!p.pinned && team.batters.filter((x) => x.pinned).length >= 9) {
+        if (p.regularLock) {
+          lockMsg = p.name + 'は、1年生からのレギュラー確約を約束した選手です。3年生が引退するまで、鍵は外せません。';
+        } else if (!p.pinned && team.batters.filter((x) => x.regularLock || x.pinned).length >= 9) {
           lockMsg = 'スタメンは9人なので、鍵を付けられるのは9人までです。';
         } else {
           p.pinned = !p.pinned;
@@ -1395,6 +1400,7 @@ const UI = (() => {
 
   return {
     pitOrderOf,
+    lockIcon,
     el, esc, html, show, setClockGetter, refreshClock, currentScreen, curtain, modal, closeModal, confirmBox, toast, prosList, decisionLines,
     avg, era, ipText, trajIcon, stat, rankSpan, rankNum, aptSpan, pullText, handMark, fromText,
     playerRow, rosterTable, rosterPanel, sortPlayers, playerDetail, openPlayer,

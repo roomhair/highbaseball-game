@@ -41,7 +41,7 @@ const Screens = (() => {
           '<button type="button" class="btn btn--primary dataset__pick" data-i="' + i + '">' + esc(pickLabel) + '</button>' +
         '</header>' +
         UI.rosterTable(players, { showBody: true }) +
-        (players.some((p) => p.regularLock) ? '<p class="dataset__note">※1年生からレギュラー確約が条件</p>' : '') +
+        (players.some((p) => p.regularLock) ? '<p class="dataset__note"><span class="nm__lock">' + UI.lockIcon(true) + '</span>の選手は、1年生からレギュラー確約が条件</p>' : '') +
       '</article>';
     }).join('');
     UI.html('pick-list', html);
@@ -1007,6 +1007,7 @@ const Screens = (() => {
       if (p.kind === 'pitcher') Player.pitchesInOrder(p).forEach((q) => { o['p:' + q.name] = q.level; });
       /* 身長・体重も控える（成果の画面で、前からの変化を出すため。「_」で始まるものは能力ではない） */
       if (p.ht != null) { o._ht = p.ht; o._wt = p.wt; }
+      if (p.kind !== 'pitcher' && p.traj != null) o._traj = p.traj;
       snap[p.id] = o;
     });
     return snap;
@@ -1062,7 +1063,7 @@ const Screens = (() => {
           '<button type="button" class="linkbtn wrow__nm" data-pid="' + c.id + '">' + esc(c.name) + '</button></div>' +
         '<div class="wrow__meta">' + c.grade + '年　' + c.hand +
           (c.ht != null ? '　' + bodyText(c, b) : '') +
-          (c.kind === 'pitcher' ? '' : '　弾道' + UI.trajIcon(c.traj)) + '</div>' +
+          (c.kind === 'pitcher' ? '' : '　弾道' + UI.trajIcon(c.traj) + (b._traj != null && c.traj > b._traj ? '<em class="wtraj-up">（+' + (c.traj - b._traj) + '）</em>' : '')) + '</div>' +
         '<div class="wrow__stats">' + order(c).filter((k) => c.stats[k] != null).map((k) => chip(k, c.stats[k], b[k])).join('') + '</div>' +
         (trKeys.length ? '<div class="wrow__train"><b>特訓</b>' + trKeys.map((k) => '<span>' + esc(statLabel(k)) + ' +' + tr[k] + '</span>').join('') + '</div>' : '') +
         '</div>';
