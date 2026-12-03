@@ -959,13 +959,15 @@ const UI = (() => {
           '<button type="button" class="lutab' + (tab === 'bat' ? ' is-on' : '') + '" data-tab="bat">打線</button>' +
           '<button type="button" class="lutab' + (tab === 'pit' ? ' is-on' : '') + '" data-tab="pit">投手</button>' +
         '</div>' +
-        '<p class="note lineup-hint">' + hint + '</p>' +
-        warn + lockNote + list +
-        '<div class="actions actions--modal">' +
+        /* おまかせと決定は、打線・投手の切り替えのすぐ下に（長い一覧の下まで行かなくても押せるように） */
+        '<div class="actions actions--modal lu-actions">' +
         '<button type="button" class="btn" id="lu-auto">' +
           (tab === 'bat' ? '野手をおまかせ' : '投手をおまかせ') + '</button>' +
         '<button type="button" class="btn btn--primary" id="lu-done">決定</button>' +
-        '</div></div>';
+        '</div>' +
+        warn + lockNote +
+        '<p class="note lineup-hint">' + hint + '</p>' +
+        list + '</div>';
     }
 
     /* 動かしているあいだ、打順の番号だけ付け替える。
