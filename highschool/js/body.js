@@ -793,6 +793,15 @@ const Body = (() => {
       p[key] = stat(p, key, before + 1);
       if (p[key] !== before) changed[key] = (changed[key] || 0) + (p[key] - before);
     });
+    /* 投手は、低い確率で変化球も1つ上がる（1か月あたり1.5%。2026-12 に少しだけ足した） */
+    if (p.kind === 'pitcher' && Array.isArray(p.pitches) && RNG.chance(0.015)) {
+      const rm = p.pitches.filter((q) => q.level < 7);
+      if (rm.length) {
+        const q = RNG.pick(rm);
+        q.level += 1;
+        changed['pitch:' + q.name] = (changed['pitch:' + q.name] || 0) + 1;
+      }
+    }
     /* 野手は、ごくまれに弾道も上がる。パワーが高いほど起こりやすい
        （1か月あたり、パワー30以下で0.15%、50で約0.4%、70で約0.9%、100で1.2%ほど） */
     if (p.kind !== 'pitcher' && p.traj != null && p.traj < 4) {

@@ -60,6 +60,9 @@ const Growth = (() => {
     return BATTER_STATS.concat(VIRTUAL_BAT_STATS);
   }
 
+  /* 試合で投げた投手の、変化球が別枠で1つ上がる確率（1試合あたり） */
+  const PITCH_EXTRA_GAME = 0.025;
+
   const VIRTUAL_PIT_STATS = [
     { key: 'velo', label: '球速', virtual: true },
     { key: 'pitch', label: '変化球', virtual: true },
@@ -174,6 +177,18 @@ const Growth = (() => {
           }
         }
       });
+      /* 投げた投手は、低い確率で変化球が1つ上がる（上の伸びとは別枠。2026-12 に少しだけ足した） */
+      if (isPit && played && RNG.chance(PITCH_EXTRA_GAME)) {
+        const rm = (p.pitches || []).filter((q) => q.level < 7);
+        if (rm.length) {
+          const q = RNG.pick(rm), before = q.level;
+          q.level = before + 1;
+          const same = ups.find((u) => u.key === 'pitch' && u.label === q.name);
+          if (same) { same.amount += 1; same.after = q.level; }
+          else ups.push({ key: 'pitch', label: q.name, amount: 1, before, after: q.level });
+        }
+      }
+
       /* 守備についた選手は、その場所の適性が上がることがある。
          下手なうちほど上がりやすく（G 30%）、上手くなるほど鈍る（B 5%）。
          守った場所だけが上がる（右翼を守って捕手が上手くなる道理はない） */
