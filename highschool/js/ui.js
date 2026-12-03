@@ -508,7 +508,8 @@ const UI = (() => {
       '<div class="pdetail__head">' +
         (p.animal ? '<span class="pdetail__genius">動物</span>'
           : (p.genius ? '<span class="pdetail__genius">天才：' + esc(Body.geniusLabel(p)) + '</span>' : '')) +
-        '<div class="pdetail__name" id="pd-name">' + esc(p.name) + '</div>' +
+        '<div class="pdetail__name" id="pd-name">' + esc(p.name) +
+          (opts.age != null ? '<span class="pdetail__age">' + opts.age + '歳</span>' : '') + '</div>' +
         (opts.rename === false ? '' : '<button type="button" class="linkbtn" id="pd-rename">名前を変える</button>') +
         '<div class="pdetail__meta">' + p.grade + '年　' + (isPit ? '投手' : posName(p.pos)) + '　' +
         (opts.rename === false ? handMark(p) : '<button type="button" class="linkbtn handbtn" id="pd-hand">' + handMark(p) + '</button>') +
@@ -1265,6 +1266,10 @@ const UI = (() => {
     };
     let sorted = sortList();
     const draftYear = (x) => (Body.START_YEAR + x.year - 1) + '年ドラフト';
+    /* 年齢。高卒でプロに入るので、ドラフトの年に18歳、そこから1年ごとに1歳ずつ上がる
+       （pro.js の「k年目は 18 + k 歳」と同じ数え方）。プロの成績と同じく、その選手のセーブで
+       秋の大会が終わるたびに1つ上がる。引退したあとも、年は進む */
+    const proAge = (x) => 18 + Math.max(0, (x.lastReveal != null ? x.lastReveal : x.year) - x.year);
     const row = (x, i) => {
       const p = x.player;
       return '<li class="proslist__row"><button type="button" class="linkbtn pname" data-i="' + i + '">' + esc(p.name) + '</button>' +
@@ -1307,7 +1312,7 @@ const UI = (() => {
         Body.ensure(x.player);
         html('modal-body',
           '<p class="proslist__tag"><em class="retire__draft">' + esc(x.text) + '</em>　' + esc(x.school || '') + '　' + draftYear(x) + '</p>' +
-          playerDetail(x.player, { rename: false }) + proSection(x) +
+          playerDetail(x.player, { rename: false, age: proAge(x) }) + proSection(x) +
           '<div class="actions actions--modal"><button type="button" class="btn" id="pl-back">一覧に戻る</button></div>');
         wireBodyLog(el('modal-body'), x.player);
         const backToList = () => show(true);

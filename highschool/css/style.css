@@ -1769,6 +1769,7 @@ tr.prow.is-picked .luball { background: rgba(255, 255, 255, .5); color: var(--ye
    ========================================================= */
 .pdetail__head { border-bottom: 3px solid var(--frame); padding-bottom: 8px; margin-bottom: 12px; padding-right: 40px; }
 .pdetail__name { font-family: var(--font-display); font-size: 24px; font-weight: 800; color: var(--brand); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pdetail__age { margin-left: auto; font-size: 17px; font-weight: 700; color: var(--ink); }
 .pdetail__meta { font-size: 12px; font-weight: 700; color: var(--ink-mute); }
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 16px; }
 @media (min-width: 560px) { .stats { grid-template-columns: repeat(3, 1fr); } }
