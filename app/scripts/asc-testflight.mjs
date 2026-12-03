@@ -47,6 +47,12 @@ async function main() {
     say('✅ 内部テストのグループ「' + GROUP + '」を作りました（ビルドは自動で配られます）。');
   }
 
+  /* これから上げるビルドも、自動でこのグループに配られるようにする */
+  if (!group.attributes.hasAccessToAllBuilds) {
+    const u = await api(t, 'PATCH', '/v1/betaGroups/' + group.id, { data: { type: 'betaGroups', id: group.id, attributes: { hasAccessToAllBuilds: true } } });
+    say((u.status === 200 ? '✅ これからのビルドも自動で配る設定にしました。' : 'ℹ️ 自動で配る設定にできませんでした（' + u.status + '） ' + errText(u)));
+  } else say('✅ これからのビルドも、自動で配られる設定です。');
+
   // 2. テスター（アカウント所有者）
   const us = await api(t, 'GET', '/v1/users?limit=50');
   if (us.status !== 200) { say('❌ ユーザーの一覧を読めませんでした（' + us.status + '）。 ' + errText(us)); finish(1); }
