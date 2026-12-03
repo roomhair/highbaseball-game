@@ -184,7 +184,7 @@ const Body = (() => {
      1年あたりの平均の伸びが、どの能力も同じくらいになるようにしてある（2026-12）。
      体格のよい選手ほどパワーなどが伸びやすい、という差はそのまま残る */
   const STAT_RATE = { meet: 1.16, power: 0.47, speed: 1.28, arm: 0.83, field: 1.19, catch: 1.22, control: 0.95, stamina: 0.58, velo: 1 };
-  const TRAJ_RATE = { c0: 0.035, k: 0.6 };      // 弾道：1か月の確率 = c0 × e^(k × パワーと身長の高さ)
+  const TRAJ_RATE = { c0: 0.0117, k: 0.6 };      // 弾道：1か月の確率 = c0 × e^(k × パワーと身長の高さ)
   function statRate(key) { return STAT_RATE[key] != null ? STAT_RATE[key] : 1; }
   /* ごくまれな急成長（新しく作る選手）。高校のあいだのどこか1年間で、ふだんの伸びとは別に何cmか伸びる。
      この伸びは、190cmを超えたときの伸びにくさを受けない（200cmが絶対の上限）。
@@ -810,10 +810,10 @@ const Body = (() => {
       }
     }
     /* 野手は、日々の成長で弾道も上がることがある。パワーが高いほど、背が高いほど上がりやすい
-       （目安：ふつうの選手で1年に0.4ほど、パワーA・185cmくらいの選手で1年に1ほど） */
+       （目安：ふつうの選手で1年に0.13ほど、パワーA・185cmくらいの選手で1年に0.33ほど） */
     if (p.kind !== 'pitcher' && p.traj != null && p.traj < 4) {
       const sc = 0.6 * ((p.power || 0) - 50) / 30 + 0.4 * ((p.ht || 172) - 172) / 8;
-      if (RNG.chance(Math.min(0.2, TRAJ_RATE.c0 * Math.exp(TRAJ_RATE.k * sc)))) {
+      if (RNG.chance(Math.min(0.067, TRAJ_RATE.c0 * Math.exp(TRAJ_RATE.k * sc)))) {
         p.traj += 1;
         changed.traj = (changed.traj || 0) + 1;
       }

@@ -116,7 +116,7 @@ const Growth = (() => {
     if (p.traj >= 4) return;
     const gain = gainFor((p.traj - 1) / 3 * 100, points * Body.gm(p, 'traj'), Body.ceil(p, 'traj'));
     if (gain <= 0) return;
-    p._trajAcc = (p._trajAcc || 0) + gain * 3 / 100;
+    p._trajAcc = (p._trajAcc || 0) + gain / 100;   // 弾道は上がりにくく（以前の1/3）
     const whole = Math.floor(p._trajAcc);
     if (whole <= 0) return;
     p._trajAcc -= whole;
@@ -247,7 +247,7 @@ const Growth = (() => {
           ups.push({ key: 'pitch', label: p.pitches[0].name, amount: p.pitches[0].level - lb,
                      before: lb, after: p.pitches[0].level, awake: true });
         }
-      } else if (p.traj < 4 && RNG.chance(0.18)) {
+      } else if (p.traj < 4 && RNG.chance(0.06)) {
         const tb = p.traj;
         p.traj++;
         ups.push({ key: 'traj', label: '弾道', amount: 1, before: tb, after: p.traj, awake: true });
