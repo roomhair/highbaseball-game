@@ -77,7 +77,7 @@ const Growth = (() => {
      （そうしないと1試合ぶんの伸びが端数のまま消えてしまう）。 */
   function growVelo(p, points, ups) {
     const normBefore = RNG.clamp((p.velo - 108) / 52, 0, 1) * 100;
-    const gain = gainFor(normBefore, points * Body.gm(p, 'velo'), Body.ceil(p, 'velo'));
+    const gain = gainFor(normBefore, points * Body.gm(p, 'velo') * Body.statRate('velo'), Body.ceil(p, 'velo'));
     if (gain <= 0) return;
     /* 0〜100の伸びをkm/hに戻す換算。52/100だと1試合で数km/hも
        伸びてしまっていたので、半分の26/100に弱めてある */
@@ -169,7 +169,7 @@ const Growth = (() => {
         const before = p[st.key];
         /* 伸びやすさ（体格と個体差）で量が変わり、その能力の上限は超えない */
         /* 天才の能力は、1試合の上がり幅の上限も大きい */
-        const add = Math.min(Body.isGenius(p, st.key) ? G.MAX_STEP + 4 : G.MAX_STEP, Body.room(p, st.key), gainFor(before, share * Body.ease(p, st.key), Body.ceil(p, st.key)));
+        const add = Math.min(Body.isGenius(p, st.key) ? G.MAX_STEP + 4 : G.MAX_STEP, Body.room(p, st.key), gainFor(before, share * Body.ease(p, st.key) * Body.statRate(st.key), Body.ceil(p, st.key)));
         if (add > 0) {
           p[st.key] = Body.stat(p, st.key, before + add);
           if (p[st.key] > before) {

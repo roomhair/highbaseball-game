@@ -217,7 +217,10 @@ const Training = (() => {
     const f = RNG.clamp(RNG.clamp(0.6 + 0.4 * Body.ease(p, key), 0.5, gen ? 2.8 : 1.7) * RNG.clamp(RNG.norm(1, 0.3), 0.4, 1.8), gen ? 1.3 : 0.4, gen ? 2.4 : 1.4);
     /* 1回の特訓で1つの能力が上がるのは、どんなに当たりでも25まで（球速は10km/hまで） */
     const most = key === 'velo' ? 10 : 25;
-    return Math.min(room, most, Math.max(1, Math.round(base * f)));
+    /* 能力ごとの倍率（Body.statRate）。倍率で1に満たなくなったぶんは、確率で1にする */
+    const raw = base * f * Body.statRate(key);
+    const amt = raw >= 1 ? Math.round(raw) : (RNG.rand() < raw ? 1 : 0);
+    return Math.min(room, most, amt);
   }
 
   /** どうしても引けなかったときの、ごくふつうのカード */

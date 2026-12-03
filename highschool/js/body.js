@@ -179,6 +179,13 @@ const Body = (() => {
   /* 身長の伸び（cm）。1→2年、2→3年。早熟は小さく、晩成は大きい */
   const HT_GROW = { 1: 2.6 * SCALE, 2: 1.3 * SCALE, 3: 0.4 * SCALE };
   const HT_TYPE_FACTOR = { '-1': 0.5, '0': 1.0, '1': 1.6 };
+  /* 能力ごとの伸びの倍率（日々の練習・試合・特訓の伸びに掛ける。体格による伸びには掛けない）。
+     体格で伸びるぶん（パワー・肩・スタミナなど）が多い能力は、ほかの伸びを小さくして、
+     1年あたりの平均の伸びが、どの能力も同じくらいになるようにしてある（2026-12）。
+     体格のよい選手ほどパワーなどが伸びやすい、という差はそのまま残る */
+  const STAT_RATE = { meet: 1.16, power: 0.47, speed: 1.28, arm: 0.83, field: 1.19, catch: 1.22, control: 0.95, stamina: 0.58, velo: 1 };
+  const TRAJ_RATE = { c0: 0.035, k: 0.6 };      // 弾道：1か月の確率 = c0 × e^(k × パワーと身長の高さ)
+  function statRate(key) { return STAT_RATE[key] != null ? STAT_RATE[key] : 1; }
   /* ごくまれな急成長（新しく作る選手）。高校のあいだのどこか1年間で、ふだんの伸びとは別に何cmか伸びる。
      この伸びは、190cmを超えたときの伸びにくさを受けない（200cmが絶対の上限）。
      目安：新入生を50年ぶん（約430人）3年間育てると、200cmに届く選手が1人出るくらい */
@@ -787,7 +794,7 @@ const Body = (() => {
       if (p[key] == null) return;
       const rate = key === 'velo' ? PRACTICE_RATE * 0.7 : PRACTICE_RATE;
       const gen = isGenius(p, key);     // 天才の能力は、日々の伸びも起きやすい（ふつうの頭打ちを超える）
-      if (!RNG.chance(Math.min(gen ? 0.55 : 0.3, rate * RNG.clamp(ease(p, key), 0.6, gen ? 5 : 2)))) return;
+      if (!RNG.chance(Math.min(gen ? 0.55 : 0.3, rate * statRate(key) * RNG.clamp(ease(p, key), 0.6, gen ? 5 : 2)))) return;
       if (p.cap0 && p[key] >= Math.floor(capOf(p, key))) return;
       const before = p[key];
       p[key] = stat(p, key, before + 1);
@@ -802,11 +809,11 @@ const Body = (() => {
         changed['pitch:' + q.name] = (changed['pitch:' + q.name] || 0) + 1;
       }
     }
-    /* 野手は、ごくまれに弾道も上がる。パワーが高いほど起こりやすい
-       （1か月あたり、パワー30以下で0.15%、50で約0.4%、70で約0.9%、100で1.2%ほど） */
+    /* 野手は、日々の成長で弾道も上がることがある。パワーが高いほど、背が高いほど上がりやすい
+       （目安：ふつうの選手で1年に0.4ほど、パワーA・185cmくらいの選手で1年に1ほど） */
     if (p.kind !== 'pitcher' && p.traj != null && p.traj < 4) {
-      const pw = RNG.clamp(((p.power || 0) - 30) / 70, 0, 1);
-      if (RNG.chance(0.0015 + 0.0105 * Math.pow(pw, 1.6))) {
+      const sc = 0.6 * ((p.power || 0) - 50) / 30 + 0.4 * ((p.ht || 172) - 172) / 8;
+      if (RNG.chance(Math.min(0.2, TRAJ_RATE.c0 * Math.exp(TRAJ_RATE.k * sc)))) {
         p.traj += 1;
         changed.traj = (changed.traj || 0) + 1;
       }
@@ -937,6 +944,7 @@ const Body = (() => {
   }
 
   return {
+    statRate, _statRate: STAT_RATE, _trajRate: TRAJ_RATE,
     _htSpurt: HT_SPURT,    // 調整・確認用（ゲームの中では使わない）
     STAT_KEYS, DIR_H, HT_SD, OFF_K, VELO_K, GM_K,
     roll, attach, applyChange, ensure, stepMonth, advanceTo, setWeight, label,
