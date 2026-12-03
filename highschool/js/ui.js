@@ -480,7 +480,9 @@ const UI = (() => {
       abilities += '</div><h4 class="sub">変化球</h4><ul class="pitchlist">' +
         Player.pitchesInOrder(p).map((q) => {
           const iq = (init.pitches || []).find((x) => x.name === q.name);
-          const initNote = (iq && iq.level !== q.level) ? '<span class="stat__init">獲得時 ' + iq.level + '</span>' : '';
+          /* 獲得時の変化量は、その球種の行の右端に出す（獲得後に覚えた球種は「獲得後に習得」） */
+          const initNote = iq ? (iq.level !== q.level ? '<span class="stat__init">獲得時 ' + iq.level + '</span>' : '<span></span>')
+            : (init.pitches && init.pitches.length ? '<span class="stat__init">獲得後に習得</span>' : '<span></span>');
           return '<li><span>' + esc(q.name) + '</span><b>' + q.level + '</b>' +
             '<i class="bar"><i style="width:' + (q.level / 7 * 100) + '%"></i></i>' + initNote + '</li>';
         }).join('') + '</ul>';
