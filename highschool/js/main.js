@@ -223,6 +223,11 @@ const Game = (() => {
   /** 画面の左上に出す「◯年◯月」（2026年4月から始まる） */
   function clockText() {
     if (!state || (!state.team && state.mode !== 'soccer')) return '';
+    /* 試合中は「夏の県大会 準決勝」のように、大会と回戦を出す */
+    if (UI.currentScreen() === 'screen-game') {
+      const r = state.tour && Tournament.currentRound(state.tour);
+      return r ? tourLabel() + ' ' + r.name : '';
+    }
     /* 月の成果の画面にいるあいだは、その成果の月（もう次の月に進んでいても、成果の月）を出す */
     const now = shownMonthT != null && UI.currentScreen() === 'screen-month' ? shownMonthT : Body.now();
     return Body.yearOf(now) + '年' + Body.monthOf(now) + '月';

@@ -2506,3 +2506,6 @@ a.appbar__title { text-decoration: none; }
 .month-lead { margin: 4px 0 12px; padding: 12px 14px; border-radius: 10px; background: rgba(255,255,255,.9); border: 2px solid var(--frame, #2f6fd6); font-weight: 800; font-size: 15px; line-height: 1.6; color: var(--ink, #10224d); }
 :root[data-theme="dark"] .month-lead { background: rgba(20,28,48,.9); color: #e8efff; }
 .lineup-edit .lu-actions { margin: 0 0 10px; }
+
+/* 試合中は左上に「大会 回戦」を出すので、スコアボードの上を空ける（アプリ版の広い画面では上のバーに出る） */
+html:not(.is-app) #screen-game { padding-top: 16px; }

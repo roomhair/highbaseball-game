@@ -25,8 +25,8 @@ html.is-app .container { padding-left: max(16px, env(safe-area-inset-left, 0px))
 /* ダイアログ・月の成果の「次へ」など、画面に固定した部品も安全領域の内側へ */
 html.is-app #screen-month .month-next { top: calc(66px + env(safe-area-inset-top, 0px)); }
 /* 日付のバッジは、上のバーの中（タイトルとボタンのあいだ）に置く。画面の見出しや中身に重ならない */
-html.is-app .clockbadge { top: calc(env(safe-area-inset-top, 0px) + 11px); left: auto; right: 100px; z-index: 45; }
-@media (max-width: 359px) { html.is-app .clockbadge { top: calc(62px + env(safe-area-inset-top, 0px)); left: 8px; right: auto; z-index: 30; } }
+html.is-app .clockbadge { top: calc(env(safe-area-inset-top, 0px) + 11px); left: auto; right: 100px; z-index: 45; max-width: calc(100vw - 255px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 359px) { html.is-app .clockbadge { top: calc(62px + env(safe-area-inset-top, 0px)); left: 8px; right: auto; z-index: 30; max-width: none; } html.is-app #screen-game { padding-top: 16px; } }
 html.is-app .toast { bottom: calc(76px + var(--ad-h, 0px)); }
 /* ダイアログ（選手の詳細・オーダー変更など）：時刻やダイナミックアイランド、ホームバー、広告に重ならないよう、
    上下に安全領域ぶんの余白を取り、その内側に収める。×ボタンが押しやすい位置に来る */
