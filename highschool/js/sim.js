@@ -336,12 +336,13 @@ const Sim = (() => {
     const close = Math.abs(lead) <= 3;
 
     /* 追っている点差（勝っていれば負の値）。
-       終盤に2点以上を追っているときは、アウトを1つ差し出すと
-       必要な点に届かなくなるので、送りもスクイズも出さない */
+       2点以上を追っているときは、アウトを1つ差し出しても追いつけないので、
+       回に関係なく送りバントもスクイズも出さない */
     const chasing = -lead;
+    if (chasing >= 2) return null;
 
     /* スクイズ。三塁に走者がいる competitive な場面 */
-    if (bases[2] && inning >= 5 && close && lead <= 2 && !(inning >= 8 && chasing >= 2)) {
+    if (bases[2] && inning >= 5 && close && lead <= 2) {
       let q = 0.10;
       /* 1点ビハインドか同点の一死は、スクイズがいちばん効く場面 */
       if (outs === 1 && lead >= -1 && lead <= 0) q *= 1.6;
@@ -361,14 +362,10 @@ const Sim = (() => {
     let p = BUNT_BY_SLOT[C(slot, 0, 8)];
     if (bases[1]) p *= 0.55;
     p *= tacticAbilityMult(BUNT_ABILITY_MULT, ability);
-    if (lead < -3) p *= 0.35;                  /* 大きく負けていれば送らない */
     /* 終盤は場面で大きく変わる。
-       同点か1点差なら、走者を進めれば追いつける・勝てるので送りやすい。
-       2点以上を追っている終盤に送るのは、1つアウトをあげたうえで
-       まだ2点要る形になるので、しない */
+       同点か1点差なら、走者を進めれば追いつける・勝てるので送りやすい */
     if (inning >= 7) {
-      if (chasing >= 2) p *= (inning >= 8 ? 0.05 : 0.25);
-      else if (close) p += (inning >= 9 ? 0.24 : 0.14);
+      if (close) p += (inning >= 9 ? 0.24 : 0.14);
     }
     if (outs === 1) p *= 0.42;
     return RNG.chance(C(p, 0, 0.78)) ? 'bunt' : null;
