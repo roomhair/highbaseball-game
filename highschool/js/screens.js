@@ -695,8 +695,15 @@ const Screens = (() => {
     skip.textContent = more ? '強奪せず次の試合へ' : '強奪せず' + nextStepText(state);
 
     const body = UI.el('poach-body');
+    const lead0 = UI.el('poach-lead').textContent;
     const choose = (pid) => {
       body.querySelectorAll('tr.prow').forEach((x) => x.classList.remove('is-picked'));
+      /* 選んでいる選手をもう一度押すと、選ぶのをやめる */
+      if (picked && picked.id === pid) {
+        picked = null; ok.disabled = true;
+        UI.el('poach-lead').textContent = lead0;
+        return;
+      }
       body.querySelectorAll('tr.prow[data-pid="' + pid + '"]').forEach((x) => x.classList.add('is-picked'));
       picked = Team.find(state.opponent, pid);
       ok.disabled = !picked;
@@ -740,12 +747,20 @@ const Screens = (() => {
     skip.textContent = '選び直す';
 
     const body = UI.el('poach-body');
+    const lead0 = UI.el('poach-lead').textContent;
     UI.rosterPanel(UI.el('poach-own'), own, {
       team: state.team,
       nameLink: true,
       showBody: true,
       onRow: (pid) => {
         body.querySelectorAll('tr.prow').forEach((x) => x.classList.remove('is-picked'));
+        /* 選んでいる選手をもう一度押すと、選ぶのをやめる */
+        if (picked && picked.id === pid) {
+          picked = null; ok.disabled = true;
+          warn.hidden = true; warn.textContent = '';
+          UI.el('poach-lead').textContent = lead0;
+          return;
+        }
         body.querySelectorAll('tr.prow[data-pid="' + pid + '"]').forEach((x) => x.classList.add('is-picked'));
         picked = Team.find(state.team, pid);
         /* 3年生を迎えるために1・2年生を放出すると、引退のあとに野手が
