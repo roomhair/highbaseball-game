@@ -2441,7 +2441,8 @@ a.appbar__title { text-decoration: none; }
 .lupin { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-left: 6px; padding: 0;
   border: 1px solid var(--line, #c9d3e6); border-radius: 6px; background: transparent; color: var(--ink-mute, #6b7a99); cursor: pointer; vertical-align: middle; }
 .lupin.is-on { color: #b97800; background: #fff2c2; border-color: #e0a800; }
-.lupin.is-promise { color: #fff; background: #c9302c; border-color: #9b1f1b; }
+.lupin.is-promise { color: #c9302c; background: #fdf3f2; border-color: #ebc3c0; }
+:root[data-theme="dark"] .lupin.is-promise { color: #ff8a80; background: rgba(201, 48, 44, .12); border-color: rgba(255, 138, 128, .35); }
 
 .luname { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
 .luname .lupin { margin-left: 0; flex: none; }
