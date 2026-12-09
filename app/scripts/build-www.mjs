@@ -64,6 +64,7 @@ copy(path.join(repo, 'fonts', 'archivo-var.woff2'), path.join(out, 'fonts', 'arc
     ['@capacitor/status-bar', path.join(nm, '@capacitor', 'status-bar', 'LICENSE')],
     ['@capacitor-community/admob', path.join(nm, '@capacitor-community', 'admob', 'LICENSE')],
     ['webview-native-ui/engine', path.join(appDir, 'native', 'licenses', 'webview-native-ui-engine-LICENSE.txt')],
+    ['lz-string', path.join(appDir, 'native', 'licenses', 'lz-string-LICENSE.txt')],
     ['Archivo (font)', path.join(appDir, 'native', 'licenses', 'Archivo-OFL.txt')],
   ];
   const text = parts.map(([name, f]) => { must(fs.existsSync(f), 'ライセンス文が見つかりません: ' + f); return '■ ' + name + '\n\n' + fs.readFileSync(f, 'utf8').trim(); }).join('\n\n\n')

@@ -1806,6 +1806,9 @@ const Game = (() => {
       return;
     }
     Storage.migrateOldPros();      // データごとに分ける前の、プロ入りした選手の記録を振り分ける（一度だけ）
+    /* 縮めずに保存されている、プロ入りした選手の記録を縮めておく（年々増えて、保存領域を圧迫するため）。
+       起動の表示を待たせないよう、少しあとで */
+    setTimeout(() => Storage.packPros(), 1500);
     applySettings();
     showTopButtons();
     restoreFromCloud();

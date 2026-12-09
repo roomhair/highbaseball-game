@@ -9,8 +9,13 @@
      最終プレイ日時）は meta として一緒に持つ。meta が無い古い記録は、
      一覧を出すときに中身から作る。
    ・保存できない環境（プライベートモード等）でも遊べなくはならない。
-   ・保存が溢れたときは、古い記録（成長履歴の古い月・古い大会の試合ごとの記録）を
-     削った複製で保存し直す。それでも書けなければ、画面でお知らせする。
+   ・保存が溢れたときは、まずほかのデータ・プロ入りした選手の記録を縮めて（圧縮して）
+     場所を空け、いまのデータも縮めて保存し直す。それでも書けなければ、古い記録
+     （成長履歴の古い月・古い大会の試合ごとの記録）を削った複製で保存し直す。
+     それでも書けなければ、画面でお知らせする。
+   ・プロ入りした選手の記録は年々増えていくので、いつも縮めて保存する。
+     縮めた中身は、先頭に印（Storage.LZ_MARK）が付く。読むときは印を見て戻す。
+     ふだんのデータは、保存のたびに縮めると遅い端末で待たされるので、溢れたときだけ縮める。
    ・別のタブで先に進められたデータを、古いタブが上書きして過去に戻してしまわない
      ように、保存のたびに「最後に保存した時刻」を確かめる。
    ・設定（乙子園の名前など）は、ゲームを最初からやり直しても
@@ -56,8 +61,58 @@ const Storage = {
   /** 本当にブラウザに保存できるか（できないときは閉じると消える） */
   persistent() { return !LS.memory; },
 
-  rawGet(slot) { try { return LS.getItem(this.key(slot)); } catch (e) { return null; } },
-  rawSet(slot, raw) { LS.setItem(this.key(slot), raw); },
+  /* ---------- 縮める（圧縮） ---------- */
+  LZ_MARK: '\u0002lz1:',
+  canPack() { return typeof LZString !== 'undefined'; },
+  pack(s) { return this.LZ_MARK + LZString.compressToUTF16(s); },
+  /** 保存された文字列を、もとの JSON に戻す（縮めていなければそのまま） */
+  unpack(v) {
+    if (v == null || v.indexOf(this.LZ_MARK) !== 0) return v;
+    if (!this.canPack()) return null;
+    const s = LZString.decompressFromUTF16(v.slice(this.LZ_MARK.length));
+    return s == null || s === '' ? null : s;
+  },
+  getText(k) { return this.unpack(LS.getItem(k)); },
+
+  /** 書く。溢れたら、ほかの記録を縮めて場所を空け、自分も縮めて書き直す。書けなければ例外 */
+  setText(k, s, alwaysPack) {
+    if (alwaysPack && this.canPack()) {
+      try { LS.setItem(k, this.pack(s)); return; } catch (e) { this.squeeze(k); LS.setItem(k, this.pack(s)); return; }
+    }
+    try { LS.setItem(k, s); return; } catch (e) { /* 溢れた */ }
+    this.squeeze(k);
+    try { LS.setItem(k, s); return; } catch (e) { /* まだ溢れている */ }
+    if (!this.canPack()) throw new Error('quota');
+    LS.setItem(k, this.pack(s));
+  },
+
+  /** 場所を空ける：このゲームの記録のうち、縮めていないもの（except 以外）を縮めて書き直す。
+      大きいものから。縮めると小さくなるので、置き換えは溢れない */
+  squeeze(except) {
+    if (!this.canPack() || LS.memory) return;
+    const keys = [];
+    for (let n = 1; n <= CONFIG.SLOTS; n++) keys.push(this.key(n), this.prosKey(n));
+    keys.filter((k) => k !== except).map((k) => {
+      let v = null; try { v = LS.getItem(k); } catch (e) { /* 読めなければ飛ばす */ }
+      return { k, v };
+    }).filter((x) => x.v && x.v.length > 2000 && x.v.indexOf(this.LZ_MARK) !== 0)
+      .sort((a, b) => b.v.length - a.v.length)
+      .forEach((x) => { try { LS.setItem(x.k, this.pack(x.v)); } catch (e) { /* そのまま */ } });
+  },
+
+  /** プロ入りした選手の記録のうち、縮めていないものを縮める（一度縮めれば、以後は何もしない） */
+  packPros() {
+    if (this.testMode || !this.canPack() || LS.memory) return;
+    for (let n = 1; n <= CONFIG.SLOTS; n++) {
+      try {
+        const v = LS.getItem(this.prosKey(n));
+        if (v && v.length > 2000 && v.indexOf(this.LZ_MARK) !== 0) LS.setItem(this.prosKey(n), this.pack(v));
+      } catch (e) { /* そのまま */ }
+    }
+  },
+
+  rawGet(slot) { try { return this.getText(this.key(slot)); } catch (e) { return null; } },
+  rawSet(slot, raw) { this.setText(this.key(slot), raw); },
 
   /* いま何をしている途中か（一覧の見出し用） */
   PHASE_TEXT: {
@@ -122,7 +177,7 @@ const Storage = {
       const raw = JSON.stringify({
         v: CONFIG.SAVE_VERSION, seq: Player.currentSeq(), at, meta: this.metaOf(st), d: st,
       });
-      LS.setItem(this.key(slot), raw);
+      this.setText(this.key(slot), raw);
       try { LS.setItem(this.atKey(slot), String(at)); } catch (e) { /* 時刻だけ書けなくても続ける */ }
       this.stamp[slot] = at;
       /* 公開版では、消えない場所にも同じ中身を置いておく。本番サイトでは Cloud が何もしない */
@@ -149,7 +204,7 @@ const Storage = {
   load(slot) {
     if (this.testMode) return null;
     try {
-      const raw = LS.getItem(this.key(slot));
+      const raw = this.getText(this.key(slot));
       if (!raw) return null;
       const pack = JSON.parse(raw);
       if (!pack || pack.v !== CONFIG.SAVE_VERSION || !pack.d) return null;
@@ -168,8 +223,10 @@ const Storage = {
     for (let i = 1; i <= CONFIG.SLOTS; i++) {
       let item = null;
       try {
-        const raw = LS.getItem(this.key(i));
-        if (raw) {
+        const stored = LS.getItem(this.key(i));
+        const raw = stored ? this.unpack(stored) : null;
+        if (stored && !raw) item = { slot: i, at: 0, meta: {}, broken: true };
+        else if (raw) {
           const pack = JSON.parse(raw);
           const ok = pack && pack.v === CONFIG.SAVE_VERSION && pack.d;
           item = { slot: i, at: (pack && pack.at) || 0, meta: (pack && pack.meta) || (ok ? this.metaOf(pack.d) : {}), broken: !ok };
@@ -218,7 +275,7 @@ const Storage = {
     const n = slot || this.active;
     if (!n) return [];
     try {
-      const raw = localStorage.getItem(this.prosKey(n));
+      const raw = this.getText(this.prosKey(n));
       const list = raw ? JSON.parse(raw) : [];
       return Array.isArray(list) ? list : [];
     } catch (e) { return []; }
@@ -228,15 +285,15 @@ const Storage = {
     if (this.testMode) return;
     const n = slot || this.active;
     if (!n) return;
-    try { localStorage.setItem(this.prosKey(n), JSON.stringify(list)); } catch (e) { /* 保存できなくても続けられる */ }
+    try { this.setText(this.prosKey(n), JSON.stringify(list), true); } catch (e) { /* 保存できなくても続けられる */ }
   },
 
   /** データをほかの番号へ保存したとき、プロ入りした選手の記録も一緒に写す */
   copyPros(from, to) {
     if (this.testMode || !from || !to || from === to) return;
     try {
-      const raw = localStorage.getItem(this.prosKey(from));
-      if (raw) localStorage.setItem(this.prosKey(to), raw); else localStorage.removeItem(this.prosKey(to));
+      const raw = this.getText(this.prosKey(from));
+      if (raw) this.setText(this.prosKey(to), raw, true); else LS.removeItem(this.prosKey(to));
     } catch (e) { /* 写せなくても続けられる */ }
   },
 
@@ -265,7 +322,7 @@ const Storage = {
       });
       Object.keys(per).forEach((n) => {
         const cur = this.loadPros(+n);
-        localStorage.setItem(this.prosKey(+n), JSON.stringify(cur.concat(per[n])));
+        this.setText(this.prosKey(+n), JSON.stringify(cur.concat(per[n])), true);
       });
       localStorage.removeItem('highschool-pros');
     } catch (e) { /* 移せなければ、元の記録は消さずに残す */ }
