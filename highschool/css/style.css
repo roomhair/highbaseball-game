@@ -1738,7 +1738,7 @@ tr.prow.is-picked .luball { background: rgba(255, 255, 255, .5); color: var(--ye
 @keyframes glow-grand { from { opacity: .85; transform: scale(.93); } to { opacity: 1; transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .champ--grand .champ__rays { animation: none; } }
 
-/* センバツ相当の出場決定。夏（地方大会）・全国優勝とは違う色にして見分ける */
+/* 春の全国大会の出場決定。夏（地方大会）・全国優勝とは違う色にして見分ける */
 .champ--spring { border-color: #9fd3ff; }
 .champ--spring .champ__title { color: #a8dcff; }
 .champ--spring .champ__rays {
@@ -1759,7 +1759,7 @@ tr.prow.is-picked .luball { background: rgba(255, 255, 255, .5); color: var(--ye
 .champ--spring .champ__rays {
   background: radial-gradient(ellipse at 50% 34%, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .18) 40%, transparent 70%);
 }
-/* センバツ相当に出られなかった年は、派手にしない。見出しも地味な色に */
+/* 春の全国大会に出られなかった年は、派手にしない。見出しも地味な色に */
 .champ--miss { border-color: #8aa0c6; }
 .champ.champ--miss { background: linear-gradient(180deg, #3a4558 0%, #232b3a 100%); }
 .champ--miss .champ__title { color: #c7d3e8; animation: none; }
