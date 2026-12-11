@@ -2510,3 +2510,21 @@ a.appbar__title { text-decoration: none; }
 
 /* 試合中は左上に「大会 回戦」を出すので、スコアボードの上を空ける（アプリ版の広い画面では上のバーに出る） */
 html:not(.is-app) #screen-game { padding-top: 16px; }
+
+/* プロチーム */
+.pro__kv { margin: 4px 0 10px; }
+.pro__ab { margin: 2px 0 8px; font-size: 12.5px; line-height: 1.9; }
+.pro__st { margin-left: 6px; padding: 0 5px; border-radius: 4px; font-size: 10.5px; font-weight: 700; background: var(--bg-2); color: var(--ink-mute); border: 1px solid var(--line); }
+.pro__st.is-ret { color: var(--ink-faint); }
+.protable td.l, .protable th.l { text-align: left; }
+.protable .linkbtn { font-size: inherit; }
+.protable tr.is-champ th, .protable tr.is-champ td, .protable tr.is-us td { background: rgba(240, 165, 0, .14); font-weight: 700; }
+.pro__years td, .pro__years th { font-size: 12px; padding: 5px 4px; }
+.pro__tl { margin: 4px 0 10px; padding-left: 1.2em; font-size: 12.5px; line-height: 1.8; }
+.pro__rename { margin: 6px 0 12px; font-size: 13px; }
+.pro__rename summary { cursor: pointer; font-weight: 700; color: var(--brand); }
+.pro__rename .field { display: block; margin: 8px 0; }
+.pro__news { margin: 8px 0; font-size: 15px; line-height: 1.8; }
+.pro__kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
+.pro__kv dt { font-weight: 700; color: var(--ink-mute); }
+.pro__kv dd { margin: 0; }

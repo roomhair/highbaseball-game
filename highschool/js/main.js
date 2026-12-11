@@ -1405,7 +1405,10 @@ const Game = (() => {
   /** 秋の大会がすべて終わった。プロ入りした卒業生の成績を、1年ぶん公開する */
   function revealPros() {
     const list = Storage.loadPros();
-    if (Pro.revealAutumn(list, state.gid, state.year)) Storage.savePros(list);
+    const rep = Pro.runSeason(state, list);
+    Storage.savePros(list);
+    /* チームがシーズンを戦った年は、結果をひと目で見せる（画面が出たあとに） */
+    if (rep && rep.h) setTimeout(() => UI.proNews(rep, state, list, save), 0);
   }
 
   /** プロ入りした選手を、一覧（info）に残す。同じ選手を二度は入れない */
@@ -1896,7 +1899,7 @@ const Game = (() => {
     on('btn-teaminfo-arrow', () => Screens.info());
     on('btn-settings-save', saveSettings);
     on('btn-settings-reset', resetAll);
-    on('btn-pros', () => UI.prosList(Storage.loadPros()));
+    on('btn-pros', () => UI.prosList(Storage.loadPros(), state, { onChange: save }));
 
     on('btn-ready-lineup', () => UI.lineupEditor(state.team, () => { save(); Screens.ready(state); }));
     on('btn-ready-next', () => startTraining());
