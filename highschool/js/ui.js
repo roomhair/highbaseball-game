@@ -1312,7 +1312,7 @@ const UI = (() => {
         } else {
           h += '<h4 class="sub">年度別成績<span class="sub__note">年を押すと、順位表と選手の成績</span></h4><div class="protable-wrap"><table class="protable pro__years"><thead><tr><th>年</th><th>勝</th><th>敗</th><th>勝率</th><th class="l">順位・結果</th><th>タイトル</th></tr></thead><tbody>' +
             L.hist.slice().reverse().map((y) => '<tr' + (y.champion ? ' class="is-champ"' : '') + '><th scope="row"><button type="button" class="linkbtn pyear" data-y="' + y.year + '">' + y.year + '</button></th>' +
-              td(y.w) + td(y.l) + td(Pro.f3(y.w / (y.w + y.l))) + '<td class="l">' + (y.pennant ? '<b>優勝</b>' : y.rank + '位') + '　' + esc(y.champion ? '日本一' : y.post.replace('プレーオフ・', 'PO ').replace('ステージ', '')) + '</td>' +
+              td(y.w) + td(y.l) + td(Pro.f3(y.w / (y.w + y.l))) + '<td class="l">' + (y.pennant ? '<b>優勝</b>' : y.rank + '位') + '　' + esc(y.champion ? '日本一' : y.post.replace('クライマックスシリーズ・ファースト', 'CS1st').replace('クライマックスシリーズ・ファイナル', 'CSファイナル').replace('ステージ', '')) + '</td>' +
               td(y.titles.length ? y.titles.length + '個' : '') + '</tr>').join('') + '</tbody></table></div>';
         }
         h += '<details class="pro__rename"><summary>チーム名・リーグ名を変える</summary>' +
@@ -1384,9 +1384,9 @@ const UI = (() => {
       const titles = y.titles.length
         ? '<ul class="pro__tl">' + y.titles.map((t) => '<li><b>' + esc(t.title) + '</b>　' + esc(t.name) + (t.v ? '　' + esc(t.v) : '') + '</li>').join('') + '</ul>'
         : '<p class="note">この年は、タイトルを取った選手はいませんでした。</p>';
-      const post = res.lg.map((r) => '<li>' + esc(Pro.lgName(L, r.lg)) + '　ファーストステージ：' + esc(r.first.hi) + '（2位）' + r.first.a + '－' + r.first.b + ' ' + esc(r.first.lo) + '（3位）→ <b>' + esc(r.first.win) + '</b><br>' +
-        'ファイナルステージ：' + esc(r.final.hi) + '（1位・1勝のアドバンテージ）' + r.final.a + '－' + r.final.b + ' ' + esc(r.final.lo) + ' → <b>' + esc(r.final.win) + '</b></li>').join('') +
-        '<li>日本一決定シリーズ：' + esc(res.js.e) + ' ' + res.js.a + '－' + res.js.b + ' ' + esc(res.js.w) + ' → <b>' + esc(res.js.win) + '</b> が日本一</li>';
+      const post = res.lg.map((r) => '<li>' + esc(Pro.lgName(L, r.lg)) + '　CSファーストステージ：' + esc(r.first.hi) + '（2位）' + r.first.a + '－' + r.first.b + ' ' + esc(r.first.lo) + '（3位）→ <b>' + esc(r.first.win) + '</b><br>' +
+        'CSファイナルステージ：' + esc(r.final.hi) + '（1位・1勝のアドバンテージ）' + r.final.a + '－' + r.final.b + ' ' + esc(r.final.lo) + ' → <b>' + esc(r.final.win) + '</b> が日本シリーズへ</li>').join('') +
+        '<li>日本シリーズ：' + esc(res.js.e) + ' ' + res.js.a + '－' + res.js.b + ' ' + esc(res.js.w) + ' → <b>' + esc(res.js.win) + '</b> が日本一</li>';
       const stand = res.lg.map((r) => {
         const top = r.order[0];
         return '<h4 class="sub">' + esc(Pro.lgName(L, r.lg)) + '</h4><div class="protable-wrap"><table class="protable"><thead><tr><th>順位</th><th class="l">チーム</th><th>勝</th><th>敗</th><th>勝率</th><th>差</th></tr></thead><tbody>' +
@@ -1397,14 +1397,14 @@ const UI = (() => {
       html('modal-body',
         '<h3 class="modal__title">' + year + '年　' + esc(L.us) + '</h3>' +
         '<dl class="kv pro__kv"><dt>順位</dt><dd>' + esc(Pro.lgName(L, y.lg)) + ' ' + y.rank + '位（' + y.w + '勝' + y.l + '敗　勝率' + Pro.f3(y.w / (y.w + y.l)) + '）' + (y.pennant ? '　<b>リーグ優勝</b>' : '') + '</dd>' +
-        '<dt>プレーオフ</dt><dd>' + esc(y.post) + '</dd>' +
+        '<dt>ポストシーズン</dt><dd>' + esc(y.post) + '</dd>' +
         '<dt>チーム打撃</dt><dd>打率' + (tc.has ? Pro.f3(tc.avg) : '-') + '　本塁打' + tt.hr + '　盗塁' + tt.sb + '　OPS' + (tc.has ? Pro.f3(tc.ops) : '-') + '</dd>' +
         '<dt>チーム投手</dt><dd>防御率' + (te == null ? '-' : te.toFixed(2)) + '　奪三振' + pq.so + '　セーブ' + pq.sv + '</dd>' +
         '<dt>選手</dt><dd>野手' + y.nb + '人・投手' + y.np + '人（' + roles + '）</dd>' +
         (y.retired && y.retired.length ? '<dt>引退</dt><dd>' + y.retired.map(esc).join('、') + '</dd>' : '') + '</dl>' +
         '<h4 class="sub">個人タイトル</h4>' + titles + bat + pit +
         '<p class="tiny">wRC+ は打撃で点を生む力（リーグ平均＝100）。WAR は控え選手に比べて何勝ぶん上積みしたかの目安。どちらも推定値です。表は横にスクロールできます。</p>' +
-        '<h4 class="sub">プレーオフ</h4><ul class="pro__tl">' + post + '</ul>' + stand +
+        '<h4 class="sub">ポストシーズン</h4><ul class="pro__tl">' + post + '</ul>' + stand +
         '<div class="actions actions--modal"><button type="button" class="btn" id="py-back">プロチームに戻る</button></div>');
       const body = el('modal-body');
       const back = () => showTop(true);

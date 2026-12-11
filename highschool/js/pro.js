@@ -239,7 +239,13 @@ const Pro = (() => {
       AI_TEAMS.forEach((t) => L.teams.push({ name: t[0], lg: t[1], rating: 64 + gauss() * 3.5 }));
       L.teams.splice(5, 0, { name: L.us, lg: 0, us: true, rating: 60 });
     }
+    fixPost(L);
     return L;
+  }
+  /* 最初の版で使っていた呼び名を、いまの呼び名にそろえる */
+  const POST_OLD = [['プレーオフ進出なし', 'ポストシーズン進出なし'], ['日本一決定シリーズ', '日本シリーズ'], ['プレーオフ・', 'クライマックスシリーズ・']];
+  function fixPost(L) {
+    (L.hist || []).forEach((h) => { POST_OLD.forEach((o) => { if (h.post) h.post = h.post.split(o[0]).join(o[1]); }); });
   }
   function lgName(L, i) { return (L && L.lg && L.lg[i]) || LG_DEFAULT[i]; }
 
@@ -365,11 +371,11 @@ const Pro = (() => {
     res.lg.forEach((r) => r.order.forEach((t, i) => { if (t.name === name) { me = t; lgi = r.lg; rank = i + 1; } }));
     const r = res.lg[lgi];
     let post;
-    if (rank >= 4) post = 'プレーオフ進出なし';
+    if (rank >= 4) post = 'ポストシーズン進出なし';
     else if (res.js.win === name) post = '日本一';
-    else if (r.champ === name) post = '日本一決定シリーズ敗退';
-    else if (rank >= 2 && r.first.win !== name) post = 'プレーオフ・ファーストステージ敗退';
-    else post = 'プレーオフ・ファイナルステージ敗退';
+    else if (r.champ === name) post = '日本シリーズ敗退';
+    else if (rank >= 2 && r.first.win !== name) post = 'クライマックスシリーズ・ファーストステージ敗退';
+    else post = 'クライマックスシリーズ・ファイナルステージ敗退';
     return { rank, lg: lgi, w: me.w, l: me.l, pennant: rank === 1, post, champion: post === '日本一' };
   }
 
