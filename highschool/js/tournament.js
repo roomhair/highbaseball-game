@@ -30,7 +30,7 @@ const Tournament = (() => {
     return r < 0.40 ? 3 : (r < 0.68 ? 2 : 1);
   }
 
-  /* 秋・センバツ相当は、どの学校も3年生がすでに引退している
+  /* 秋・春の全国大会は、どの学校も3年生がすでに引退している
      （自軍と同じ事情）ので、相手校にも3年生は出さない */
   function rollGradeNoSenior() {
     return RNG.chance(0.55) ? 2 : 1;
@@ -42,7 +42,7 @@ const Tournament = (() => {
 
   const FALL_SPRING_KINDS = ['fallPref', 'fallDistrict', 'fallJingu', 'spring'];
 
-  /** level の強さの相手校を1つ作る。kind を渡すと、秋・センバツ相当では
+  /** level の強さの相手校を1つ作る。kind を渡すと、秋・春の全国大会では
       3年生を出さない（省略時は従来どおり夏の大会として作る） */
   /* 毎月の練習による成長（body.js の practiceGrowth）で自軍が伸びる分、相手を全体に強くして釣り合わせる。
      能力が全体に+1伸びると、相手の強さ（level）の+1.5〜2ほどに相当する */
@@ -117,8 +117,8 @@ const Tournament = (() => {
   function roundsFor(kind) {
     /* 秋季県大会は4試合（決勝まで進めば3勝で秋季地区大会へ） */
     if (kind === 'fallPref') return ['1回戦', '準々決勝', '準決勝', '決勝'];
-    /* 秋季地区大会は3試合（決勝まで進めば2勝でセンバツ相当、
-       優勝すれば神宮大会相当へ） */
+    /* 秋季地区大会は3試合（決勝まで進めば2勝で春の全国大会、
+       優勝すれば秋の全国大会へ） */
     if (kind === 'fallDistrict') return ['1回戦', '準決勝', '決勝'];
     if (kind === 'fallJingu') return ['1回戦', '準決勝', '決勝'];
     /* 夏の県大会・夏の全国大会・春の大会は、どれも

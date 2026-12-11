@@ -225,7 +225,7 @@ const Screens = (() => {
       case 'fallPref': return '3年生が引退した今のチームの、秋までの練習が始まる。';
       case 'springOrNextSummer':
         return '冬の特訓が始まる。';
-      /* センバツ相当まで終わり、学年が上がって新入生を迎えた直後 */
+      /* 春の全国大会まで終わり、学年が上がって新入生を迎えた直後 */
       case 'nextSummer': return '新入生を迎えた新チームの、夏までの練習が始まる。';
       default: return '新入生を迎えたチームの、夏までの練習が始まる。';
     }
@@ -1123,7 +1123,7 @@ const Screens = (() => {
     UI.show('screen-month');
   }
 
-  /** 秋の大会がすべて終わったあと、センバツ相当に出られるかどうかの発表。
+  /** 秋の大会がすべて終わったあと、春の全国大会に出られるかどうかの発表。
       出られる年は少しだけ華やかに、出られない年は淡々と伝える */
   function springResult(state, qualified) {
     const t = state.team;

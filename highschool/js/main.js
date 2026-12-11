@@ -17,8 +17,8 @@ const Game = (() => {
      ここに置いておくだけ */
   let lastSim = null;
 
-  /* 特訓の「選択・見送り」の回数。夏と秋の間・（出場した年の）センバツ相当と
-     夏の間は選べる回数を絞ってある。秋とセンバツ相当（出なければ夏）の間は
+  /* 特訓の「選択・見送り」の回数。夏と秋の間・（出場した年の）春の全国大会と
+     夏の間は選べる回数を絞ってある。秋と春の全国大会（出なければ夏）の間は
      もとの仕様のまま */
   const TRAIN_LIMITS = {
     normal: { picks: CONFIG.TRAINING.PICKS, passes: CONFIG.TRAINING.PASSES },
@@ -44,7 +44,7 @@ const Game = (() => {
          'springOrNextSummer'・'nextSummer'）。チーム作り直後は夏の大会へ */
       trainingNext: 'local',
       trainLimits: null,
-      /* 秋の地区大会で2位以内に入ったか（センバツ相当に出られるか） */
+      /* 秋の地区大会で2位以内に入ったか（春の全国大会に出られるか） */
       springQualified: false,
       /* 学校の「格」の内部スコア（ユーザーには見せない。効果は新入生の強さだけ） */
       prestigeScore: 0,
@@ -115,7 +115,7 @@ const Game = (() => {
   /* ---------- 時計 ----------
      大会や新年度のたびに、ゲームの中の月を進める。実際の大阪の日程にそろえてある。
        4月 新入生が入部　7月 夏の県予選　8月 夏の全国　9月 秋の県予選
-       10月 秋の近畿大会　11月 神宮大会　3月 センバツ
+       10月 秋の地区大会　11月 秋の全国大会　3月 春の全国大会
      選手の身長・体重は、月が進むたびに1か月ずつ変わる（body.js）。 */
   const CLOCK_MONTH = { local: 7, national: 8, fallPref: 9, fallDistrict: 10, fallJingu: 11, spring: 3 };
 
@@ -383,8 +383,8 @@ const Game = (() => {
   function trainingDone() {
     switch (state.trainingNext) {
       case 'fallPref': startTournament('fallPref'); break;
-      /* 秋の大会がすべて終わったあとの特訓を終えたら、センバツ相当に
-         出られるかどうかをここで発表する。実際にその先（センバツ相当・
+      /* 秋の大会がすべて終わったあとの特訓を終えたら、春の全国大会に
+         出られるかどうかをここで発表する。実際にその先（春の全国大会・
          新入生を迎える手続き）へ進むのは、発表の画面を見たあと */
       case 'springOrNextSummer': showSpringResult(); break;
       case 'nextSummer': startTournament('local'); break;
@@ -392,7 +392,7 @@ const Game = (() => {
     }
   }
 
-  /** センバツ相当に出られるかどうかの発表画面へ */
+  /** 春の全国大会に出られるかどうかの発表画面へ */
   function showSpringResult() {
     state.phase = 'spring-result';
     save();
@@ -401,8 +401,8 @@ const Game = (() => {
 
   /** 発表画面を見たあと、実際に次へ進む */
   function afterSpringResult() {
-    /* センバツに出ないと決まった場合も、学年を上げて新入生を迎える
-       タイミングは「センバツ相当が終わったあと」と同じ扱いにする */
+    /* 春の全国大会に出ないと決まった場合も、学年を上げて新入生を迎える
+       タイミングは「春の全国大会が終わったあと」と同じ扱いにする */
     if (state.springQualified) startTournament('spring'); else toNewSeason();
   }
 
@@ -416,7 +416,7 @@ const Game = (() => {
     Screens.trainingIntro(state);
   }
 
-  /** 秋の大会（県大会・地区大会・神宮大会相当）がすべて終わったあとの特訓。
+  /** 秋の大会（県大会・地区大会・秋の全国大会）がすべて終わったあとの特訓。
       今までの特訓と同じ仕様（選択5回・見送り3回）のまま */
   function toPostFallTraining() {
     revealPros();
@@ -424,7 +424,7 @@ const Game = (() => {
     toTrainingPhase('springOrNextSummer', TRAIN_LIMITS.normal);
   }
 
-  /** センバツ相当が終わったあと。新しい年度として学年を上げ、
+  /** 春の全国大会が終わったあと。新しい年度として学年を上げ、
       新入生を迎える（その後の特訓は夏と秋の間と同じく選択を絞る） */
   function toPostSpringTraining() {
     toNewSeason();
@@ -439,7 +439,7 @@ const Game = (() => {
   /* ---------- 大会 ---------- */
 
   function startTournament(kind) {
-    /* ここは、ひとつの大会（県大会・地区大会・神宮大会相当・センバツ相当・
+    /* ここは、ひとつの大会（県大会・地区大会・秋の全国大会・春の全国大会・
        夏の地方大会・全国大会）が新しく始まるときに必ず通る、唯一の入口。
        大会と大会のあいだは、規模が変わるにしろ年をまたぐにしろ必ず
        実際の日程が空くので、先発投手の疲れはここで毎回いったん完全に抜く
@@ -487,7 +487,7 @@ const Game = (() => {
       j = state.fallJitter || 1;
       from = (state.fallDistrictFinalLevel || 0) + F.fallJingu.bonus * j;
     } else if (kind === 'spring') {
-      /* 選抜相当は地方予選が無く、最初から全国区の相手なので独立に始まる */
+      /* 春の全国大会は地方予選が無く、最初から全国区の相手なので独立に始まる */
       state.springJitter = j;
       from = F.spring.from * j;
     }
@@ -664,7 +664,7 @@ const Game = (() => {
 
   function playGame() {
     const round = Tournament.currentRound(state.tour);
-    /* 全国大会（夏・春・神宮大会相当）はコールドゲームなし。
+    /* 全国大会（夏・春・秋の全国大会）はコールドゲームなし。
        地方大会・秋の県大会・地区大会も決勝だけは行わない */
     const BIG_STAGE = ['national', 'spring', 'fallJingu'];
     const noCold = BIG_STAGE.indexOf(state.tour.kind) >= 0 || (round && round.name === '決勝');
@@ -1010,7 +1010,7 @@ const Game = (() => {
       return;
     }
     if (won && kind === 'fallDistrict') {
-      /* 地区大会優勝。センバツ相当は確定のうえ、神宮大会相当へ */
+      /* 地区大会優勝。春の全国大会は確定のうえ、秋の全国大会へ */
       state.fallDistrictFinalLevel = state.tour.finalLevel;
       state.springQualified = true;
       pushHistory('fallDistrict', '優勝');
@@ -1053,8 +1053,8 @@ const Game = (() => {
     }
 
     /* 秋は「負けても決勝（＝最後の回）まで来ていれば次の大会へ進む」
-       （県大会2位以内→地区大会、地区大会2位以内→センバツ相当）。
-       地区大会は準優勝でも神宮大会相当には進めない（優勝校だけ） */
+       （県大会2位以内→地区大会、地区大会2位以内→春の全国大会）。
+       地区大会は準優勝でも秋の全国大会には進めない（優勝校だけ） */
     /* 県大会（夏でも秋でも）の1・2回戦でコールド負けすると、部員はやる気を無くし、
        野球部はそのままサッカー部になる */
     if (kind === 'fallPref' && state.lastResult.cold && state.lastResult.first) { toSoccerConversion(); return; }
@@ -1082,7 +1082,7 @@ const Game = (() => {
 
   /* ---------- サッカー部（野球部のコールド負けのあとの第二の物語） ----------
      流れは野球と同じ。夏の県大会 → 夏の全国大会 → オフシーズン（3年生引退）→
-     特訓 → 秋の県大会 → 秋の地区大会 → 神宮大会相当 → 特訓 →
+     特訓 → 秋の県大会 → 秋の地区大会 → 秋の全国大会 → 特訓 →
      春の大会の出場発表（出られれば春の大会）→ 新入生 → 特訓 → 夏の県大会 */
 
   /** サッカー部の大会名（野球の tourLabel と同じ呼び方） */
@@ -1424,14 +1424,14 @@ const Game = (() => {
   }
 
   /** 夏が終わったあと、3年生だけを引退させる。学年はまだ上げない
-      （秋の大会・センバツ相当は、3年生が抜けた今の学年のままで戦う）。
-      新入生を迎えて学年を1つ上げるのは、センバツ相当まで終わってから */
+      （秋の大会・春の全国大会は、3年生が抜けた今の学年のままで戦う）。
+      新入生を迎えて学年を1つ上げるのは、春の全国大会まで終わってから */
   function toPostSummerRetirement() {
     Offseason.retire(state.team);
     toTrainingPhase('fallPref', TRAIN_LIMITS.short);
   }
 
-  /** 秋・センバツ相当がすべて終わった（あるいはセンバツに出られないと
+  /** 秋・春の全国大会がすべて終わった（あるいは春の全国大会に出られないと
       決まった）あと。新しい年度として学年を1つ上げ、新入生を迎える */
   function toNewSeason() {
     state.need = clockNewYear(() => Offseason.promote(state.team));
