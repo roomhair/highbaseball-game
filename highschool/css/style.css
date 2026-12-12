@@ -2528,3 +2528,32 @@ html:not(.is-app) #screen-game { padding-top: 16px; }
 .pro__kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
 .pro__kv dt { font-weight: 700; color: var(--ink-mute); }
 .pro__kv dd { margin: 0; }
+
+/* ===== 改行の整え（日本語） =====
+   見出し・ボタン・短いラベルは、語の途中（「スタ／ミナ」「強／奪」）で折り返さず、
+   句読点や空白で折り返す。入りきらないときだけ、どこででも折り返す。
+   文章は、最後の行に1〜2文字だけ残らないように整える（対応しているブラウザだけ） */
+h1, h2, h3, h4, .section-title, .modal__title, .sub, .btn, button, label, dt, .spmeta, .check, .field__label {
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+h1, h2, h3, h4, .section-title, .modal__title, .sub, .btn { text-wrap: balance; }
+p, li, dd, .note, .field__help, .tiny { text-wrap: pretty; }
+
+/* 細い画面（320px 前後） */
+@media (max-width: 359px) {
+  /* 試合のスコアボードが、R・H・E まで横にはみ出さずに入るように */
+  .scoreboard th, .scoreboard td { padding: 3px 2px; font-size: 12px; }
+  .scoreboard thead th { font-size: 10px; }
+  .scoreboard .sb-team { font-size: 11px; min-width: 4.4em; }
+  /* 試合中の打順の一覧：利き腕まで並べると、1人ずつ2行に折れてしまうので省く（選手を押すと見られる） */
+  .ll__hand { display: none; }
+  /* オーダー変更の能力の並びは、はみ出さずに2行へ */
+  .lustats--row { flex-wrap: wrap; row-gap: 2px; overflow: visible; }
+  /* 「チャンスまたはピンチまで」を1行に */
+  .speedbar__row .speedbtn { font-size: 10.5px; padding-left: 2px; padding-right: 2px; letter-spacing: -0.03em; }
+}
+/* 強奪の手順の見出しは、狭い画面では「…」で切らずに2行にする */
+@media (max-width: 439px) {
+  .poachsteps li { flex-direction: column; gap: 3px; padding: 6px 4px; text-align: center; }
+  .poachsteps li span { white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; font-size: 11px; line-height: 1.25; }
+}
