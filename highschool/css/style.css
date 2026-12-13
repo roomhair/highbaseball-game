@@ -2533,11 +2533,14 @@ html:not(.is-app) #screen-game { padding-top: 16px; }
    見出し・ボタン・短いラベルは、語の途中（「スタ／ミナ」「強／奪」）で折り返さず、
    句読点や空白で折り返す。入りきらないときだけ、どこででも折り返す。
    文章は、最後の行に1〜2文字だけ残らないように整える（対応しているブラウザだけ） */
-h1, h2, h3, h4, .section-title, .modal__title, .sub, .btn, button, label, dt, .spmeta, .check, .field__label {
-  word-break: keep-all; overflow-wrap: anywhere;
+/* 表の中（選手名のボタンなど）には効かせない。効かせると表の列の幅の計算が変わり、
+   「3年」「右投右打」が1文字ずつ縦に折れてしまうため */
+h1, h2, h3, h4, .section-title, .modal__title, .champ__title, .btn, .field--check > span {
+  word-break: keep-all; overflow-wrap: break-word;
 }
-h1, h2, h3, h4, .section-title, .modal__title, .sub, .btn { text-wrap: balance; }
-p, li, dd, .note, .field__help, .tiny { text-wrap: pretty; }
+h1, h2, h3, h4, .section-title, .modal__title, .champ__title { text-wrap: balance; }
+p, li, .note, .field__help { text-wrap: pretty; }
+td p, td li, th p, th li { text-wrap: wrap; }
 
 /* 細い画面（320px 前後） */
 @media (max-width: 359px) {
