@@ -5,7 +5,7 @@
  *
  *   環境変数 ADMOB_APP_ID … AdMob の「アプリID」（ca-app-pub-XXXX~YYYY）。未設定なら Google のテスト用アプリID
  *
- * ・Info.plist  : 広告の設定（アプリID・SKAdNetwork）、追跡の確認の文言、画面の向き、暗号化の申告、対応端末
+ * ・Info.plist  : 広告の設定（アプリID・SKAdNetwork）、追跡の確認・写真への保存の文言、画面の向き、暗号化の申告、対応端末
  * ・project.pbxproj : iPhone 専用（iPad では、iPhone アプリとして動く）
  */
 import fs from 'node:fs';
@@ -51,6 +51,11 @@ else insertBeforeEnd('\t<key>SKAdNetworkItems</key>\n\t' + skanXml + '\n');
 const att = 'お客様に合った広告を表示するために、広告用の識別子を使うことの許可をお願いします。許可しなくても、ゲームは同じように遊べます。';
 if (has('NSUserTrackingUsageDescription')) replaceKey('NSUserTrackingUsageDescription', '<string>' + att + '</string>');
 else insertBeforeEnd('\t<key>NSUserTrackingUsageDescription</key>\n\t<string>' + att + '</string>\n');
+
+// 写真への保存：結果画像を共有シートの「画像を保存」で写真に入れるときに要る（無いと、その操作でアプリが落ちる）
+const photoAdd = '試合結果の画像を、写真に保存するために使います。';
+if (has('NSPhotoLibraryAddUsageDescription')) replaceKey('NSPhotoLibraryAddUsageDescription', '<string>' + photoAdd + '</string>');
+else insertBeforeEnd('\t<key>NSPhotoLibraryAddUsageDescription</key>\n\t<string>' + photoAdd + '</string>\n');
 
 // 暗号化の申告：標準の暗号化（HTTPS）しか使わない
 if (!has('ITSAppUsesNonExemptEncryption')) insertBeforeEnd('\t<key>ITSAppUsesNonExemptEncryption</key>\n\t<false/>\n');

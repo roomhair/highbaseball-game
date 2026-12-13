@@ -274,5 +274,7 @@
 	<array>
 		<string>ja</string>
 	</array>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>試合結果の画像を、写真に保存するために使います。</string>
 </dict>
 </plist>

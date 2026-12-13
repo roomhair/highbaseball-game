@@ -44,7 +44,9 @@ const MOCK = (opts) => `
   var Browser = { open: rec('Browser.open') };
   var App = { addListener: function(ev, fn){ (listeners['app:'+ev] = listeners['app:'+ev] || []).push(fn); return Promise.resolve({ remove: function(){} }); } };
   var SplashScreen = { hide: rec('Splash.hide') }, StatusBar = { setStyle: rec('StatusBar.setStyle') };
-  window.Capacitor = { isNativePlatform: function(){ return true; }, Plugins: { AdMob: AdMob, Browser: Browser, App: App, SplashScreen: SplashScreen, StatusBar: StatusBar } };
+  var Filesystem = { writeFile: rec('FS.writeFile', function(a){ return Promise.resolve({ uri: 'file:///cache/' + a.path }); }) };
+  var Share = { share: rec('Share.share', function(){ return o.shareCancel ? Promise.reject(new Error('Share canceled')) : Promise.resolve({}); }) };
+  window.Capacitor = { isNativePlatform: function(){ return true; }, Plugins: { AdMob: AdMob, Browser: Browser, App: App, SplashScreen: SplashScreen, StatusBar: StatusBar, Filesystem: Filesystem, Share: Share } };
   window.__pagehide = 0; window.addEventListener('pagehide', function(){ window.__pagehide++; });
 })();`;
 
@@ -254,6 +256,29 @@ const WITH_INT = 'Object.defineProperty(window,"HS_ADS_CONFIG",{configurable:tru
     await page.waitForTimeout(300);
     const r = await page.evaluate(() => ({ open: !document.getElementById('modal').hidden, txt: document.getElementById('modal-body').textContent, url: location.href }));
     ok(r.open && /MIT License/.test(r.txt) && /Archivo/.test(r.txt) && /SIL Open Font License/.test(r.txt), 'フッターの「ライセンス」で、使用許諾文をゲームの中の窓に出す');
+    ok(errs.length === 0, 'ページのエラーなし ' + JSON.stringify(errs));
+  }
+
+  console.log('9) 結果画像の共有・保存は、iPhone の共有シートで');
+  for (const cancel of [false, true]) {
+    const { page, errs } = await open(browser, { shareCancel: cancel });
+    const r = await page.evaluate(async () => {
+      const fake = { team: { name: '青嵐学院', batters: [], pitchers: [] }, tour: { kind: 'local' },
+        lastResult: { win: true, last: false, tourName: '夏の県大会', round: '1回戦', myRuns: 5, opRuns: 2, oppName: '月影総合', extraLines: [] } };
+      Share.preview(fake, null, 'save');
+      document.getElementById('sh-save').click();
+      await new Promise((res) => setTimeout(res, 300));
+      document.getElementById('sh-share').click();
+      await new Promise((res) => setTimeout(res, 300));
+      const c = window.__calls;
+      const w = c.filter((x) => x[0] === 'FS.writeFile'), sh = c.filter((x) => x[0] === 'Share.share');
+      return { w: w.length, dir: w[0] && w[0][1].directory, b64: w[0] && /^iVBOR/.test(w[0][1].data), sh: sh.map((x) => x[1]), toast: (document.getElementById('toast') || {}).textContent || '' };
+    });
+    if (!cancel) {
+      ok(r.w === 2 && r.dir === 'CACHE' && r.b64, '画像（PNG）をアプリの一時フォルダに書く');
+      ok(r.sh.length === 2 && r.sh[0].files && /\.png$/.test(r.sh[0].files[0]) && !r.sh[0].text, '「保存」は画像だけを共有シートに渡す（「画像を保存」が出る）');
+      ok(r.sh[1] && /強奪高校野球で/.test(r.sh[1].text || '') && /roomhaird\.com/.test(r.sh[1].text || ''), '「共有」は画像に文章とURLを添える');
+    } else ok(!/共有できませんでした/.test(r.toast), '共有シートを自分で閉じたときは、エラーを出さない');
     ok(errs.length === 0, 'ページのエラーなし ' + JSON.stringify(errs));
   }
 

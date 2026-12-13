@@ -922,7 +922,7 @@ const UI = (() => {
         '</span>' +
         '<span class="lustats">最速<b class="rankval">' + p.velo + '</b>　制' + rankNum(p.control) +
           '　ス' + rankNum(p.stamina) +
-          '　体力' + Team.staminaGauge(p) + '</span>' +
+          '　<span style="white-space:nowrap">体力' + Team.staminaGauge(p) + '</span></span>' +
         '<span class="luapts lupitch">' + Player.pitchesInOrder(p).map((q) =>
           '<span class="luball">' + esc(q.name) + '<b>' + q.level + '</b></span>').join('') + '</span>' +
         '<span class="luarrow">' +

@@ -382,9 +382,14 @@ const Share = (() => {
 
   /** 画像を端末に保存する。共有シートが使えるときは、その中の「画像を保存」で
       カメラロールに入る。使えないとき（パソコンなど）はファイルとして保存する */
+  /* アプリ版では、iPhone の共有シート（アプリが用意する HSNative.shareImage）で渡す。
+     アプリの中の画面では、ブラウザの共有やダウンロードが使えないことがあるため */
+  const nativeShare = () => (typeof window !== 'undefined' && window.HSNative && typeof window.HSNative.shareImage === 'function') ? window.HSNative.shareImage : null;
+
   function saveNow() {
     if (!pending) return;
     const p = pending;
+    if (nativeShare()) { nativeShare()(p.dataUrl, null, FILE_NAME); return; }
     if (canShareFile(p.file)) {
       navigator.share({ files: [p.file] }).catch((e) => { if (!e || e.name !== 'AbortError') downloadImage(p.dataUrl); });
       return;
@@ -398,6 +403,7 @@ const Share = (() => {
     if (!pending) return;
     const p = pending;
     const text = shareText(state);
+    if (nativeShare()) { nativeShare()(p.dataUrl, text + '\n' + SITE_URL, FILE_NAME); return; }
     if (canShareFile(p.file)) {
       navigator.share({ files: [p.file], text: text + '\n' + SITE_URL }).catch((e) => { if (!e || e.name !== 'AbortError') xIntent(text); });
       return;

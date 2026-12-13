@@ -258,6 +258,29 @@
     };
   }
 
+  /* ---------- 結果画像の共有・保存（iPhone の共有シート） ----------
+     アプリの中の画面では、ブラウザの共有（navigator.share）やダウンロードが使えないことがあるので、
+     画像をいったんアプリの一時フォルダに書き、ネイティブの共有シートで渡す。
+     共有シートの「画像を保存」で写真に入る。text があれば、投稿の文章として添える */
+  function shareImage(dataUrl, text) {
+    var FS = plugin('Filesystem'), Sh = plugin('Share');
+    var fail = function (e) {
+      var msg = String((e && (e.message || e.errorMessage)) || e || '');
+      if (/cancel/i.test(msg)) return;                       // 自分で閉じたときは何も出さない
+      log('共有できませんでした', msg);
+      try { UI.toast('共有できませんでした'); } catch (e2) { /* 何もしない */ }
+    };
+    if (!FS || !Sh) { fail('plugin'); return Promise.resolve(); }
+    var b64 = String(dataUrl || '').split(',')[1] || '';
+    return Promise.resolve(FS.writeFile({ path: 'share/godatsu-koukou-yakyu.png', data: b64, directory: 'CACHE', recursive: true }))
+      .then(function (r) {
+        var opt = { files: [r.uri] };
+        if (text) opt.text = text;
+        return Sh.share(opt);
+      })
+      .catch(fail);
+  }
+
   /* ---------- ライセンス（フッターの「ライセンス」） ---------- */
   function licenses() {
     document.addEventListener('click', function (ev) {
@@ -317,6 +340,7 @@
   window.HSNative = {
     isNative: isNative,
     adBreak: adBreak,
+    shareImage: isNative ? shareImage : undefined,
     /* テスト用（実機では使わない） */
     __state: S,
     __internals: { updateBanner: updateBanner, canShowInterstitial: canShowInterstitial, startAds: startAds, prepareInterstitial: prepareInterstitial, adIds: adIds },

@@ -172,7 +172,7 @@ const Screens = (() => {
           '　球速 <b class="rankval">' + sp.velo + '</b>km/h' +
           '　制球 ' + UI.rankNum(sp.control) +
           '　スタミナ ' + UI.rankNum(sp.stamina) +
-          '　体力' + Team.staminaGauge(sp) +
+          '　<span style="white-space:nowrap">体力' + Team.staminaGauge(sp) + '</span>' +
         '</span>' +
         '<span class="spballs">' + pitchText(sp) + '</span></p>' : '') +
       (opts.pickable ? starterPicker(t, opts.pitcherOrder) : '') +

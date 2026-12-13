@@ -25,13 +25,13 @@ const page = await ctx.newPage();
 const errs = [];
 page.on('pageerror', (e) => errs.push(e.message));
 page.on('dialog', (d) => d.accept());
-await page.addInitScript(() => { const s = document.createElement('style'); s.textContent = 'html.is-app .appbar{padding-top:59px !important} html.is-app #screen-month .month-next{top:125px !important} html.is-app .clockbadge{top:121px !important}'; document.addEventListener('DOMContentLoaded', () => document.head.appendChild(s)); });
+await page.addInitScript(() => { const s = document.createElement('style'); s.textContent = 'html.is-app .appbar{padding-top:59px !important} html.is-app #screen-month .month-next{top:125px !important} html.is-app .clockbadge{top:70px !important}'; document.addEventListener('DOMContentLoaded', () => document.head.appendChild(s)); });
 await page.goto(pathToFileURL(www).href);
 await page.waitForTimeout(600);
 
 const want = { 'screen-pick': '02-pick', 'screen-ready': '03-ready', 'screen-training': '04-training', 'screen-month': '05-month', 'screen-game': '06-game', 'screen-result': '07-result' };
 const got = new Set();
-const shot = async (name) => { await page.waitForTimeout(500); await page.screenshot({ path: path.join(out, name + '.png') }); console.log('撮りました: ' + name); };
+const shot = async (name) => { await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(500); await page.screenshot({ path: path.join(out, name + '.png') }); console.log('撮りました: ' + name); };
 const active = () => page.evaluate(() => { const a = document.querySelector('.screen.is-active'); return a ? a.id : ''; });
 
 await page.click('[data-new="1"]');

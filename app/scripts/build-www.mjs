@@ -63,6 +63,7 @@ copy(path.join(repo, 'fonts', 'archivo-var.woff2'), path.join(out, 'fonts', 'arc
     ['@capacitor/splash-screen', path.join(nm, '@capacitor', 'splash-screen', 'LICENSE')],
     ['@capacitor/status-bar', path.join(nm, '@capacitor', 'status-bar', 'LICENSE')],
     ['@capacitor/filesystem', path.join(nm, '@capacitor', 'filesystem', 'LICENSE')],
+    ['@capacitor/share', path.join(nm, '@capacitor', 'share', 'LICENSE')],
     ['@capacitor-community/admob', path.join(nm, '@capacitor-community', 'admob', 'LICENSE')],
     ['webview-native-ui/engine', path.join(appDir, 'native', 'licenses', 'webview-native-ui-engine-LICENSE.txt')],
     ['lz-string', path.join(appDir, 'native', 'licenses', 'lz-string-LICENSE.txt')],
