@@ -41,8 +41,11 @@ jobs:
       - name: 橋渡し（広告・中断復帰）のテスト
         working-directory: app
         run: npm run test:bridge
+      - name: 保存データの控え（アプリ専用の保存先）のテスト
+        working-directory: app
+        run: npm run test:save-mirror
       - name: iOS の設定ファイルが整っているか
         working-directory: app
         run: |
           node scripts/patch-ios.mjs
-          git diff --exit-code -- ios/App/App/Info.plist ios/App/App.xcodeproj/project.pbxproj
+          git diff --exit-code -- ios/App/App/Info.plist ios/App/App.xcodeproj/project.pbxproj ios/App/App/PrivacyInfo.xcprivacy

@@ -62,6 +62,7 @@ copy(path.join(repo, 'fonts', 'archivo-var.woff2'), path.join(out, 'fonts', 'arc
     ['@capacitor/browser', path.join(nm, '@capacitor', 'browser', 'LICENSE')],
     ['@capacitor/splash-screen', path.join(nm, '@capacitor', 'splash-screen', 'LICENSE')],
     ['@capacitor/status-bar', path.join(nm, '@capacitor', 'status-bar', 'LICENSE')],
+    ['@capacitor/filesystem', path.join(nm, '@capacitor', 'filesystem', 'LICENSE')],
     ['@capacitor-community/admob', path.join(nm, '@capacitor-community', 'admob', 'LICENSE')],
     ['webview-native-ui/engine', path.join(appDir, 'native', 'licenses', 'webview-native-ui-engine-LICENSE.txt')],
     ['lz-string', path.join(appDir, 'native', 'licenses', 'lz-string-LICENSE.txt')],
@@ -75,6 +76,7 @@ copy(path.join(repo, 'fonts', 'archivo-var.woff2'), path.join(out, 'fonts', 'arc
 copy(path.join(appDir, 'native', 'licenses', 'Archivo-OFL.txt'), path.join(out, 'fonts', 'Archivo-OFL.txt'));
 copy(path.join(appDir, 'native', 'bridge.js'), path.join(out, 'native', 'bridge.js'));
 copy(path.join(appDir, 'native', 'ads-config.js'), path.join(out, 'native', 'ads-config.js'));
+copy(path.join(appDir, 'native', 'save-mirror.js'), path.join(out, 'native', 'save-mirror.js'));
 copy(path.join(appDir, 'native', 'app.css'), path.join(out, 'native', 'app.css'));
 fs.appendFileSync(path.join(out, 'native', 'app.css'), '\n' + fs.readFileSync(path.join(appDir, 'web-addons', 'addons.css'), 'utf8'));
 
@@ -142,6 +144,9 @@ must(!/href="\.\.\//.test(html), '相対リンク(../)が残っています');
 html = html.replace('<link rel="stylesheet" href="css/style.css">', '<link rel="stylesheet" href="css/style.css">\n  <link rel="stylesheet" href="native/app.css">');
 html = html.replace('<script src="js/config.js"></script>', '<script src="native/ads-config.js"></script>\n<script src="native/licenses.js"></script>\n<script src="native/bridge.js"></script>\n<script src="js/config.js"></script>');
 must(html.includes('native/bridge.js'), 'bridge.js を差し込めませんでした');
+/* 保存データの控えを、アプリ専用の保存先（ファイル）にも置く。storage.js・cloud.js の後、main.js の前 */
+must(html.includes('<script src="js/storage.js"></script>'), 'storage.js の読み込みが見つかりません');
+html = html.replace('<script src="js/storage.js"></script>', '<script src="js/storage.js"></script>\n<script src="native/save-mirror.js"></script>');
 // viewport：拡大縮小を止める（ゲームなので）
 html = html.replace('content="width=device-width, initial-scale=1.0, viewport-fit=cover"', 'content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"');
 html = html.replace('<html lang="ja">', '<html lang="ja" class="is-app">');

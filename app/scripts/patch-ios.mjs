@@ -75,6 +75,39 @@ let pbx = fs.readFileSync(pbxPath, 'utf8');
 pbx = pbx.replace(/TARGETED_DEVICE_FAMILY = "1,2";/g, 'TARGETED_DEVICE_FAMILY = 1;');
 pbx = pbx.replace('developmentRegion = en;', 'developmentRegion = ja;');
 if (!/knownRegions = \([^)]*\bja,/.test(pbx)) pbx = pbx.replace(/knownRegions = \(\n(\s*)en,/, 'knownRegions = (\n$1en,\n$1ja,');
+
+// プライバシーマニフェスト（PrivacyInfo.xcprivacy）。保存の控えをファイルに書く部品（@capacitor/filesystem）が
+// ファイルの日時を扱う API を使うので、その理由（C617.1＝アプリの中のファイルを扱うため）を申告する。
+// 広告（AdMob）や Capacitor 本体は、それぞれ自分のマニフェストを持っている
+const privacyPath = path.join(ios, 'App', 'PrivacyInfo.xcprivacy');
+fs.writeFileSync(privacyPath, `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>C617.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
+`);
+if (!pbx.includes('PrivacyInfo.xcprivacy')) {
+  const REF = 'A1B2C3D4E5F6071829304A51', BLD = 'A1B2C3D4E5F6071829304A52';
+  pbx = pbx.replace('/* End PBXBuildFile section */',
+    '\t\t' + BLD + ' /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = ' + REF + ' /* PrivacyInfo.xcprivacy */; };\n/* End PBXBuildFile section */');
+  pbx = pbx.replace('/* End PBXFileReference section */',
+    '\t\t' + REF + ' /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };\n/* End PBXFileReference section */');
+  pbx = pbx.replace(/(\/\* App \*\/ = \{\s*isa = PBXGroup;\s*children = \(\n)/, '$1\t\t\t\t' + REF + ' /* PrivacyInfo.xcprivacy */,\n');
+  pbx = pbx.replace(/(isa = PBXResourcesBuildPhase;\s*buildActionMask = \d+;\s*files = \(\n)/, '$1\t\t\t\t' + BLD + ' /* PrivacyInfo.xcprivacy in Resources */,\n');
+  if ((pbx.match(/PrivacyInfo\.xcprivacy/g) || []).length < 4) { console.error('patch-ios: PrivacyInfo.xcprivacy を project.pbxproj に入れられませんでした'); process.exit(1); }
+}
 fs.writeFileSync(pbxPath, pbx);
 
 console.log('patch-ios: Info.plist と project.pbxproj を整えました（AdMob アプリID: ' + appId + '）');

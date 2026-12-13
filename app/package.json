@@ -8,6 +8,7 @@
     "sync": "npm run build:www && cap sync ios && node scripts/patch-ios.mjs",
     "ios:add": "cap add ios && node scripts/patch-ios.mjs",
     "test:bridge": "node scripts/test-bridge.mjs",
+    "test:save-mirror": "node scripts/test-save-mirror.mjs",
     "assets": "node scripts/make-assets.mjs",
     "screenshots": "npm run build:www && node scripts/make-screenshots.mjs"
   },
@@ -16,6 +17,7 @@
     "@capacitor/app": "^8.1.2",
     "@capacitor/browser": "^8.0.5",
     "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
     "@capacitor/ios": "^8.6.3",
     "@capacitor/splash-screen": "^8.0.2",
     "@capacitor/status-bar": "^8.0.4"
