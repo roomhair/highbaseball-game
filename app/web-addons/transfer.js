@@ -72,8 +72,21 @@ const Transfer = (() => {
     return { saveRaw: obj.save, pack, pros: Array.isArray(obj.pros) ? obj.pros : [] };
   }
 
-  /** 読み込んだデータを、データ n に書き込む */
+  /** 同じ学校（同じゲーム）がすでに入っているデータの番号（無ければ 0）と、その保存時刻 */
+  function sameGame(dec) {
+    const gid = dec.pack.d.gid;
+    if (gid == null) return { n: 0, at: 0 };
+    for (let m = 1; m <= CONFIG.SLOTS; m++) {
+      try { const raw = Storage.rawGet(m); if (!raw) continue; const p = JSON.parse(raw); if (p && p.d && p.d.gid === gid) return { n: m, at: p.at || 0 }; } catch (e) { /* 次へ */ }
+    }
+    return { n: 0, at: 0 };
+  }
+
+  /** 読み込んだデータを、データ n に書き込む。
+      同じ学校は1つのデータにしか置けないので、ほかのデータに同じ学校があれば、そちらは空きにする */
   function write(n, dec) {
+    const same = sameGame(dec);
+    if (same.n && same.n !== n) Storage.remove(same.n);
     Storage.remove(n);                                  // プロ入りした記録も一緒に消す
     Storage.rawSet(n, dec.saveRaw);
     try { localStorage.setItem(Storage.atKey(n), String(dec.pack.at || Date.now())); } catch (e) { /* 時刻だけ書けなくても続ける */ }
@@ -132,16 +145,23 @@ const Transfer = (() => {
             let dec;
             try { dec = await decode($('tr-in').value); } catch (e) { msg(e.message, true); return; }
             const n = +$('tr-to').value;
+            /* 同じ学校の、もっと新しいデータがこの端末にあるなら読み込まない（古い時点に戻すことはできない） */
+            const same = sameGame(dec);
+            if (same.n && same.at > (dec.pack.at || 0)) {
+              msg('この端末のデータ' + same.n + 'に、同じ学校のもっと新しい進行があります。古い時点には戻せません。', true);
+              return;
+            }
             const go = () => {
               try { write(n, dec); } catch (e) { msg('書き込めませんでした（保存できる容量がいっぱいかもしれません）', true); return; }
               UI.closeModal();
               UI.toast('データ' + n + 'に読み込みました');
               if (h.refresh) h.refresh();
             };
-            if (list[n - 1]) {
+            if (list[n - 1] || (same.n && same.n !== n)) {
               UI.confirmBox({
                 title: 'データ' + n + 'に上書き',
-                body: 'データ' + n + 'の記録は消えて、読み込んだデータになります。よろしいですか？',
+                body: 'データ' + n + 'の記録は消えて、読み込んだデータになります。' +
+                  (same.n && same.n !== n ? '同じ学校が入っているデータ' + same.n + 'は空きになります（同じ学校は1つのデータにしか保存できません）。' : '') + 'よろしいですか？',
                 yes: '上書きして読み込む',
               }, go);
             } else go();

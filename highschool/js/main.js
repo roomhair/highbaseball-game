@@ -824,6 +824,9 @@ const Game = (() => {
     });
 
     lastSim = { res, meta: { mySide: state.mySide, roundName: round.name, tourLabel: tourLabel(), report } };
+    /* 試合のあとの画面（勝敗・成長・試合の結果）の途中でアプリを閉じても、同じ画面に戻れるよう、
+       試合の結果も一緒に保存しておく（次へ進んだら消す） */
+    state.lastSim = lastSim;
 
     /* 大会に優勝した試合は、まず優勝の画面を出し、そのあと勝敗へ進む */
     if (win && isLast) {
@@ -863,6 +866,7 @@ const Game = (() => {
   }
 
   function afterResult() {
+    state.lastSim = null;      // 試合のあとの画面は終わり。保存しておいた試合の結果は要らない
     if (state.lastResult.win) toPoach();
     else lose();
   }
@@ -1581,8 +1585,12 @@ const Game = (() => {
       case 'game': resumeGame(); break;
       /* 試合の中身は保存していないので、その次の処理から続ける */
       case 'celebrate': Screens.celebrate(state); break;
+      /* 試合の結果が保存してあれば、閉じたときの画面に戻る（古い保存データには無いので、その次から） */
       case 'verdict': case 'growth': case 'result':
-        if (state.lastResult && state.lastResult.win) toPoach(); else lose();
+        if (state.lastSim && state.lastResult) {
+          lastSim = state.lastSim;
+          if (state.phase === 'verdict') toVerdict(); else if (state.phase === 'growth') toGrowth(); else toResult();
+        } else if (state.lastResult && state.lastResult.win) toPoach(); else lose();
         break;
       case 'nextup': Screens.nextUp(state); break;
       case 'poach': toPoach(); break;
@@ -1744,7 +1752,9 @@ const Game = (() => {
     UI.el('top-note').textContent = note || '';
   }
 
-  /** 右上の歯車の「セーブ」。いまの進行を、データ1〜3のどれかに保存する（以後はそのデータで遊ぶ） */
+  /** 右上の歯車の「セーブ」。いまの進行を、データ1〜3のどれかに保存する（以後はそのデータで遊ぶ）。
+      同じ学校（同じゲーム）は、1つのデータにしか置けない。ほかのデータを選ぶと「移す」ことになり、
+      元のデータは空きになる（負けたら直前の写しから読み直す、という遊び方をできなくするため） */
   function openSave() {
     if (!state || !slot || !(state.team || state.mode === 'soccer')) { UI.toast('まだ保存するものがありません'); return; }
     Screens.saveBox(slot, Storage.list(), {
@@ -1753,17 +1763,22 @@ const Game = (() => {
           Storage.claim(n);
           const r = Storage.save(n, state);
           if (r === true) {
-            Storage.copyPros(slot, n);          // プロ入りした選手の記録も、保存先のデータに写す
+            const from = slot;
+            if (n !== from) {
+              Storage.copyPros(from, n);        // プロ入りした選手の記録も、移す先のデータに写す
+              Storage.remove(from);             // 元のデータは空きにする（同じ学校の写しを残さない）
+            }
             setSlot(n); conflictAsked = false;
             UI.closeModal();
-            UI.toast('データ' + n + 'に保存しました');
+            UI.toast(n !== from ? 'データ' + n + 'に移しました（データ' + from + 'は空きになりました）' : 'データ' + n + 'に保存しました');
           } else UI.toast('保存できませんでした（ブラウザの保存領域を確認してください）');
         };
-        if (n !== slot && used) {
+        if (n !== slot) {
           UI.confirmBox({
-            title: 'データ' + n + 'に上書き',
-            body: 'データ' + n + 'の記録は消えて、いまの進行で上書きされます。',
-            yes: '上書きして保存',
+            title: 'データ' + n + 'に移す',
+            body: (used ? 'データ' + n + 'の記録は消えて、いまの進行で上書きされます。' : '') +
+              'いまの進行をデータ' + n + 'に移し、データ' + slot + 'は空きになります（同じ学校は、1つのデータにしか保存できません）。',
+            yes: used ? '上書きして移す' : '移す',
           }, doIt);
         } else doIt();
       },

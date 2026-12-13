@@ -466,7 +466,7 @@ const Screens = (() => {
           '<span class="spick__meta">' + (m ? esc((m.school || '') + '　' + (m.year || 1) + '年目' + (m.clock ? '（' + m.clock + '）' : '') + (m.phase ? '「' + m.phase + '」' : '') + '　' + dateText(it.at)) : '空き') + '</span>' +
           '</button>';
       }).join('') + '</div>' +
-      '<p class="note">いまのデータ以外を選ぶと、そのデータに上書きして保存し、以後はそちらで遊びます。</p>',
+      '<p class="note">同じ学校は、1つのデータにしか保存できません。いまのデータ以外を選ぶと、そちらへ移し（いまのデータは空きになります）、以後はそちらで遊びます。</p>',
       { kind: 'save', onOpen(body) { body.querySelectorAll('[data-slot]').forEach((b) => b.addEventListener('click', () => h.pick(+b.dataset.slot, !!list[+b.dataset.slot - 1]))); } });
   }
 
