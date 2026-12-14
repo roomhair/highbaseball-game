@@ -2575,3 +2575,52 @@ td p, td li, th p, th li { text-wrap: wrap; }
   #game-speed .btn--time, #game-speed .speedbtn, #game-speed .skip { font-size: 11px; padding-left: 5px; padding-right: 5px; }
   #game-speed .speedbar__row .speedbtn { padding-left: 2px; padding-right: 2px; }
 }
+
+/* ===== プロチームの年度の画面 ===== */
+.pyr-hero {
+  display: flex; align-items: center; gap: 14px; margin: 6px 0 12px; padding: 12px 14px;
+  border-radius: var(--radius-sm); border: 2px solid var(--frame); background: var(--panel);
+}
+.pyr-hero.is-pennant { border-color: var(--yel-edge); background: linear-gradient(180deg, #fffdf3, #fff6d6); }
+.pyr-hero.is-champ { border-color: var(--yel-edge); background: linear-gradient(180deg, var(--yel-hi), var(--yel-lo)); }
+.pyr-rank { display: flex; flex-direction: column; align-items: center; min-width: 5.2em; }
+.pyr-rank span { font-size: 11px; font-weight: 700; color: var(--ink-mute); }
+.pyr-rank b { font-family: var(--font-num); font-size: 34px; line-height: 1.05; color: var(--brand); }
+.pyr-rank b small { font-size: 14px; margin-left: 1px; }
+.pyr-rank em { font-style: normal; font-size: 10.5px; font-weight: 800; color: #b5651d; }
+.pyr-rec { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pyr-rec b { font-size: 19px; font-weight: 800; color: var(--ink); }
+.pyr-rec > span { font-size: 12px; color: var(--ink-mute); }
+.pyr-rec .pyr-postchip {
+  align-self: flex-start; margin-top: 3px; padding: 2px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 800; color: var(--brand); background: var(--bg-2); border: 1px solid var(--line);
+}
+.pyr-hero.is-champ .pyr-postchip { color: #7a4a00; background: #fff; border-color: var(--yel-edge); }
+.pyr-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 8px; }
+.pyr-tiles h5, .pyr-lg h5, .pyr-lgtab h5 { grid-column: 1 / -1; margin: 2px 0 0; font-size: 12px; color: var(--ink-mute); }
+.pyr-tile { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 6px; background: var(--bg-2); border: 1px solid var(--line); }
+.pyr-tile span { font-size: 10.5px; color: var(--ink-mute); }
+.pyr-tile b { font-family: var(--font-num); font-size: 16px; color: var(--ink); }
+.pyr-info { margin: 4px 0; font-size: 12px; color: var(--ink-mute); line-height: 1.8; }
+.pyr-chip { display: inline-block; margin: 0 4px 2px 0; padding: 0 7px; border-radius: 999px; font-size: 11.5px; color: var(--ink); background: var(--bg-2); border: 1px solid var(--line); }
+.pyr-titles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin: 4px 0 10px; }
+.pyr-title { display: grid; grid-template-columns: 1fr auto; padding: 7px 9px; border-radius: 6px; border: 1px solid var(--yel-edge); background: linear-gradient(180deg, #fffdf3, #fff3c4); }
+.pyr-title span { grid-column: 1 / -1; font-size: 10.5px; font-weight: 800; color: #b5651d; }
+.pyr-title b { font-size: 14px; color: var(--ink); }
+.pyr-title i { font-style: normal; font-family: var(--font-num); font-weight: 800; color: var(--brand); align-self: end; }
+.pyr-stand { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 720px) { .pyr-stand { grid-template-columns: 1fr 1fr; } }
+.pyr-st td, .pyr-st th { font-size: 12px; padding: 5px 4px; }
+.pyr-lg { margin: 4px 0 10px; }
+.pyr-ser { margin: 4px 0 8px; padding: 6px 8px; border-radius: 6px; background: var(--bg-2); border: 1px solid var(--line); }
+.pyr-stage { margin-bottom: 3px; font-size: 11px; font-weight: 800; color: var(--ink-mute); }
+.pyr-stage i { font-style: normal; font-weight: 400; margin-left: 6px; color: var(--ink-faint); }
+.pyr-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; line-height: 1.6; }
+.pyr-row b { font-family: var(--font-num); font-size: 14px; color: var(--ink-mute); }
+.pyr-row.is-win b { color: var(--ink); }
+.pyr-tm { color: var(--ink-mute); }
+.pyr-tm.is-win { color: var(--ink); font-weight: 800; }
+.pyr-tm.is-win::after { content: ' ✓'; color: var(--good, #2e7d32); }
+.pyr-tm.is-us { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.pyr-champ .pyr-tm.is-win::after { content: ''; }
+.pyr-champ { margin: 6px 0 0; font-size: 13px; font-weight: 800; color: #b5651d; }

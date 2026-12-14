@@ -1381,30 +1381,49 @@ const UI = (() => {
       const pit = '<h4 class="sub">投手成績<span class="sub__note">先発→抑え→中継ぎ</span></h4><div class="protable-wrap"><table class="protable"><thead><tr><th>役割</th><th class="l">選手</th><th>年齢</th>' + th(PIT_HEAD) + '<th class="l">タイトル</th></tr></thead><tbody>' +
         pt.map((r) => '<tr><td>' + esc(r.s.pr) + '</td><td class="l">' + nm(r, ppl.indexOf(r)) + '</td>' + td(r.s.age) + pitCells(r.s) + ttl(r.s) + '</tr>').join('') +
         '<tr class="pro__total"><td>計</td><td></td><td></td>' + pitCells(Object.assign({}, pq, { war: 0 })) + '<td></td></tr></tbody></table></div>';
+      /* 個人タイトル：カードで並べる */
       const titles = y.titles.length
-        ? '<ul class="pro__tl">' + y.titles.map((t) => '<li><b>' + esc(t.title) + '</b>　' + esc(t.name) + (t.v ? '　' + esc(t.v) : '') + '</li>').join('') + '</ul>'
+        ? '<div class="pyr-titles">' + y.titles.map((t) => '<div class="pyr-title"><span>' + esc(t.title) + '</span><b>' + esc(t.name) + '</b>' + (t.v ? '<i>' + esc(t.v) + '</i>' : '') + '</div>').join('') + '</div>'
         : '<p class="note">この年は、タイトルを取った選手はいませんでした。</p>';
-      const post = res.lg.map((r) => '<li>' + esc(Pro.lgName(L, r.lg)) + '　CSファーストステージ：' + esc(r.first.hi) + '（2位）' + r.first.a + '－' + r.first.b + ' ' + esc(r.first.lo) + '（3位）→ <b>' + esc(r.first.win) + '</b><br>' +
-        'CSファイナルステージ：' + esc(r.final.hi) + '（1位・1勝のアドバンテージ）' + r.final.a + '－' + r.final.b + ' ' + esc(r.final.lo) + ' → <b>' + esc(r.final.win) + '</b> が日本シリーズへ</li>').join('') +
-        '<li>日本シリーズ：' + esc(res.js.e) + ' ' + res.js.a + '－' + res.js.b + ' ' + esc(res.js.w) + ' → <b>' + esc(res.js.win) + '</b> が日本一</li>';
-      const stand = res.lg.map((r) => {
+      /* ポストシーズン：1シリーズ1行（勝ったほうを太字、自チームに色） */
+      const tm = (n, win) => '<span class="pyr-tm' + (n === L.us ? ' is-us' : '') + (win ? ' is-win' : '') + '">' + esc(n) + '</span>';
+      const series = (stage, hi, a, bb, lo, win, note) => '<div class="pyr-ser">' +
+        (stage ? '<div class="pyr-stage">' + stage + (note ? '<i>' + note + '</i>' : '') + '</div>' : '') +
+        '<div class="pyr-row' + (win === hi ? ' is-win' : '') + '">' + tm(hi, win === hi) + '<b>' + a + '</b></div>' +
+        '<div class="pyr-row' + (win === lo ? ' is-win' : '') + '">' + tm(lo, win === lo) + '<b>' + bb + '</b></div></div>';
+      const post = res.lg.map((r) => '<div class="pyr-lg"><h5>' + esc(Pro.lgName(L, r.lg)) + '</h5>' +
+        series('CS ファーストステージ', r.first.hi, r.first.a, r.first.b, r.first.lo, r.first.win, '2位と3位') +
+        series('CS ファイナルステージ', r.final.hi, r.final.a, r.final.b, r.final.lo, r.final.win, '1位は1勝からスタート') + '</div>').join('') +
+        '<div class="pyr-lg pyr-lg--js"><h5>日本シリーズ</h5>' + series('', res.js.e, res.js.a, res.js.b, res.js.w, res.js.win, '') +
+        '<p class="pyr-champ">日本一　' + tm(res.js.win, true) + '</p></div>';
+      /* 順位表 */
+      const stand = '<div class="pyr-stand">' + res.lg.map((r) => {
         const top = r.order[0];
-        return '<h4 class="sub">' + esc(Pro.lgName(L, r.lg)) + '</h4><div class="protable-wrap"><table class="protable"><thead><tr><th>順位</th><th class="l">チーム</th><th>勝</th><th>敗</th><th>勝率</th><th>差</th></tr></thead><tbody>' +
+        return '<div class="pyr-lgtab"><h5>' + esc(Pro.lgName(L, r.lg)) + '</h5><table class="protable pyr-st"><thead><tr><th></th><th class="l">チーム</th><th>勝</th><th>敗</th><th>勝率</th><th>差</th></tr></thead><tbody>' +
           r.order.map((t, i) => '<tr' + (t.us ? ' class="is-us"' : '') + '>' + td(i + 1) + '<td class="l">' + esc(t.name) + '</td>' + td(t.w) + td(t.l) + td(Pro.f3(t.w / (t.w + t.l))) + td(i ? ((top.w - t.w + t.l - top.l) / 2).toFixed(1) : '－') + '</tr>').join('') +
           '</tbody></table></div>';
-      }).join('');
-      const roles = y.rp ? '先発' + y.sp + '人・救援' + y.rp + '人' : '先発' + y.sp + '人（全員が先発で、毎試合完投）';
+      }).join('') + '</div>';
+      /* いちばん上：順位・勝敗・ポストシーズンの結果 */
+      const short = y.champion ? '日本一' : (y.post || '').replace('クライマックスシリーズ・ファーストステージ', 'CS 1stで敗退').replace('クライマックスシリーズ・ファイナルステージ', 'CSファイナルで敗退').replace('日本シリーズ敗退', '日本シリーズで敗退').replace('敗退敗退', '敗退');
+      const hero = '<div class="pyr-hero' + (y.champion ? ' is-champ' : (y.pennant ? ' is-pennant' : '')) + '">' +
+        '<div class="pyr-rank"><span>' + esc(Pro.lgName(L, y.lg)) + '</span><b>' + y.rank + '<small>位</small></b>' + (y.pennant ? '<em>リーグ優勝</em>' : '') + '</div>' +
+        '<div class="pyr-rec"><b>' + y.w + '勝 ' + y.l + '敗</b><span>勝率 ' + Pro.f3(y.w / (y.w + y.l)) + '</span><span class="pyr-postchip">' + esc(short) + '</span></div></div>';
+      const tile = (label, v) => '<div class="pyr-tile"><span>' + label + '</span><b>' + v + '</b></div>';
+      const tiles = '<div class="pyr-tiles"><h5>チーム打撃</h5>' +
+        tile('打率', tc.has ? Pro.f3(tc.avg) : '-') + tile('本塁打', tt.hr) + tile('盗塁', tt.sb) + tile('OPS', tc.has ? Pro.f3(tc.ops) : '-') + '</div>' +
+        '<div class="pyr-tiles"><h5>チーム投手</h5>' +
+        tile('防御率', te == null ? '-' : te.toFixed(2)) + tile('奪三振', pq.so) + tile('セーブ', pq.sv) + tile('完投', pq.cg) + '</div>';
+      const roles = y.rp ? '先発' + y.sp + '・救援' + y.rp : '全員が先発・完投';
+      const info = '<p class="pyr-info">選手　野手' + y.nb + '人・投手' + y.np + '人（' + roles + '）</p>' +
+        (y.retired && y.retired.length ? '<p class="pyr-info">この年で引退　' + y.retired.map((n) => '<span class="pyr-chip">' + esc(n) + '</span>').join('') + '</p>' : '');
       html('modal-body',
         '<h3 class="modal__title">' + year + '年　' + esc(L.us) + '</h3>' +
-        '<dl class="kv pro__kv"><dt>順位</dt><dd>' + esc(Pro.lgName(L, y.lg)) + ' ' + y.rank + '位（' + y.w + '勝' + y.l + '敗　勝率' + Pro.f3(y.w / (y.w + y.l)) + '）' + (y.pennant ? '　<b>リーグ優勝</b>' : '') + '</dd>' +
-        '<dt>ポストシーズン</dt><dd>' + esc(y.post) + '</dd>' +
-        '<dt>チーム打撃</dt><dd>打率' + (tc.has ? Pro.f3(tc.avg) : '-') + '　本塁打' + tt.hr + '　盗塁' + tt.sb + '　OPS' + (tc.has ? Pro.f3(tc.ops) : '-') + '</dd>' +
-        '<dt>チーム投手</dt><dd>防御率' + (te == null ? '-' : te.toFixed(2)) + '　奪三振' + pq.so + '　セーブ' + pq.sv + '</dd>' +
-        '<dt>選手</dt><dd>野手' + y.nb + '人・投手' + y.np + '人（' + roles + '）</dd>' +
-        (y.retired && y.retired.length ? '<dt>引退</dt><dd>' + y.retired.map(esc).join('、') + '</dd>' : '') + '</dl>' +
-        '<h4 class="sub">個人タイトル</h4>' + titles + bat + pit +
-        '<p class="tiny">wRC+ は打撃で点を生む力（リーグ平均＝100）。WAR は控え選手に比べて何勝ぶん上積みしたかの目安。どちらも推定値です。表は横にスクロールできます。</p>' +
-        '<h4 class="sub">ポストシーズン</h4><ul class="pro__tl">' + post + '</ul>' + stand +
+        hero + tiles + info +
+        '<h4 class="sub">個人タイトル</h4>' + titles +
+        '<h4 class="sub">順位表</h4>' + stand +
+        '<h4 class="sub">ポストシーズン</h4>' + post +
+        bat + pit +
+        '<p class="tiny">表は横にスクロールできます。wRC+ は打撃で点を生む力（リーグ平均＝100）、WAR は控え選手に比べて何勝ぶん上積みしたかの目安（どちらも推定値）。選手の名前を押すと、その選手のプロでの成績を見られます。</p>' +
         '<div class="actions actions--modal"><button type="button" class="btn" id="py-back">プロチームに戻る</button></div>');
       const body = el('modal-body');
       const back = () => showTop(true);
