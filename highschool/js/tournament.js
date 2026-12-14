@@ -232,6 +232,10 @@ const Tournament = (() => {
        これが無いと、先発が誰でも結果画面に「1番手・先発」と出てしまう） */
     t.pitcherOrder = t.rotation.slice();
     const isFinal = tour.index >= tour.rounds.length - 1;
+    /* 夏の全国大会の決勝の相手は、投手の球速をさらに上げる（エースの平均が153km/hほど） */
+    if (isFinal && tour.kind === 'national') {
+      t.pitchers.forEach((p) => { p.velo = Math.min(Body.VELO_MAX, p.velo + CONFIG.FIELD.NAT_FINAL_VELO_EXTRA); });
+    }
     if (!isFinal && t.rotation.length > 2 && RNG.chance(0.35)) {
       const pick = t.rotation.splice(RNG.chance(0.65) ? 1 : 2, 1)[0];
       t.rotation.unshift(pick);
