@@ -70,7 +70,10 @@ const Tournament = (() => {
     });
     for (let i = 0; i < 7; i++) {
       const grade = noSenior ? rollPitcherGradeNoSenior() : rollPitcherGrade();
-      t.pitchers.push(Player.newPitcher({ grade, level, practice: true, genius: false }));
+      const p = Player.newPitcher({ grade, level, practice: true, genius: false });
+      /* 夏の全国大会に出てくる学校の投手は、球速を一段上げる（全国の舞台らしい速球） */
+      if (kind === 'national') p.velo = Math.min(Body.VELO_MAX, p.velo + CONFIG.FIELD.NAT_VELO_BONUS);
+      t.pitchers.push(p);
     }
     /* 相手に天才がいるのは、20チームに1チームほど（そのチームの誰か1人） */
     if (RNG.chance(1 / 35)) Player.forceGenius(RNG.pick(t.batters.concat(t.pitchers)));
@@ -126,8 +129,13 @@ const Tournament = (() => {
     return ['1回戦', '2回戦', '3回戦', '準々決勝', '準決勝', '決勝'];
   }
 
-  /** 確率表から1つ引く */
+  /** 確率表から1つ引く。表の平均はそのままに、平均からのぶれだけを STEP_SPREAD 倍に縮める
+      （弱い相手・強い相手に当たる振れ幅を小さくする） */
   function rollStep(kind, roundName) {
+    const m = stepMean(kind, roundName);
+    return m + (rollStepRaw(kind, roundName) - m) * CONFIG.FIELD.STEP_SPREAD;
+  }
+  function rollStepRaw(kind, roundName) {
     const table = stepTable(kind, roundName);
     const total = table.reduce((a, r) => a + r.weight, 0);
     let r = Math.random() * total;
