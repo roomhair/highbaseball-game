@@ -1945,6 +1945,7 @@ const Game = (() => {
       : UI.lineupEditor(state.team, () => { save(); Screens.pregame(state, { onChange: save }); })));
 
     on('btn-skip', () => GameScreen.skip());
+    on('btn-skip6', () => GameScreen.skipTo6());
     on('btn-result-next', () => (state.mode === 'soccer' ? soccerAfterResult() : afterResult()));
     on('btn-localwin-next', () => (state.mode === 'soccer' ? soccerStartTournament('national') : startTournament('national')));
     on('btn-celebrate-next', toVerdict);

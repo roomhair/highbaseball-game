@@ -576,6 +576,7 @@ const GameScreen = (() => {
     ctx.cur.awayBf = live && live.A ? live.A.bf : 0;
     ctx.cur.homeBf = live && live.H ? live.H.bf : 0;
     UI.html('game-scoreboard', liveScoreboard(ctx.state));
+    updateSkip6();
     UI.html('game-stage', stageHtml);
     UI.html('game-lineups', liveLineups(ctx.away, ctx.home, ctx.cur));
     const wrap = UI.el('game-lineups');
@@ -746,12 +747,67 @@ const GameScreen = (() => {
     finish();
   }
 
+  /** いまの回（いちばん新しい「回の始まり」の記録から） */
+  function curInning() {
+    const log = ctx.live.log;
+    for (let i = ctx.i - 1; i >= 0; i--) if (log[i].k === 'half') return log[i].inning;
+    return 1;
+  }
+
+  /** 「6回まで」のボタンは、5回の裏が終わるまでのあいだだけ出す */
+  function updateSkip6() {
+    const b = UI.el('btn-skip6');
+    if (b) b.hidden = !ctx || ctx.done || curInning() >= 6;
+  }
+
+  /**
+   * 「6回まで」。5回の裏が終わったところ（6回表の始まり）まで、まとめて流す。
+   * 流しているあいだは、自分の側もAI監督にまかせる（疲れた投手を投げさせ続けない）。
+   * 着いたら1打席ずつに切り替えて、タップ待ちにする（そこからは、また自分の采配）。
+   * 途中で試合が終わった（コールドなど）ときは、そのまま結果へ。
+   * 中断から戻ったときに同じ試合になるよう、まかせた区間を交代の記録に残す
+   */
+  function skipTo6() {
+    if (!ctx || ctx.done || curInning() >= 6) return;
+    clearTimeout(timer);
+    ctx.awaitTap = false;
+    ctx.paused = false;
+    chanceMode = false;
+    staminaMode = false;
+    if (ctx.live.autopilot) {
+      ctx.live.autopilot();
+      if (ctx.onSub) ctx.onSub({ at: ctx.live.log.length, auto: true });
+    }
+    let stage = null, reached = false;
+    while (pull()) {
+      const e = ctx.live.log[ctx.i];
+      if (e.k === 'half' && (e.inning > 6 || (e.inning === 6 && e.half === 'top'))) { reached = true; break; }
+      stage = apply(e);
+      ctx.i++;
+    }
+    if (!reached) { finish(); return; }
+    if (ctx.live.manual) {
+      ctx.live.manual();
+      if (ctx.onSub) ctx.onSub({ at: ctx.live.log.length, auto: false });
+    }
+    const e = ctx.live.log[ctx.i++];
+    stage = apply(e);
+    render(stage);
+    if (ctx.onProgress) ctx.onProgress(ctx.i);
+    speed = 0;
+    applySpeedButtons();
+    ctx.awaitTap = true;
+    showTapHint(true);
+  }
+
   function finish() {
     if (!ctx || ctx.done) return;
     ctx.done = true;
     clearTimeout(timer);
     showTapHint(false);
     UI.el('btn-skip').hidden = true;
+    const b6 = UI.el('btn-skip6');
+    if (b6) b6.hidden = true;
     const bt = UI.el('btn-time');
     if (bt) bt.hidden = true;
     const cb = ctx.onDone;
@@ -1200,6 +1256,9 @@ const GameScreen = (() => {
 
   /** 保存してあった交代を入れ直す（試合の再開に使う） */
   function replaySub(live, team, side, rec) {
+    /* 「6回まで」のスキップのあいだだけ、自分の側もAI監督にまかせていた記録 */
+    if (rec.auto === true && live.autopilot) live.autopilot();
+    if (rec.auto === false && live.manual) live.manual();
     if (rec.lineup) team.lineup = JSON.parse(JSON.stringify(rec.lineup));
     if (rec.bench) team.bench = rec.bench.slice();
     if (rec.rotation) team.rotation = rec.rotation.slice();
@@ -1421,5 +1480,5 @@ const GameScreen = (() => {
     applySpeedButtons();
   }
 
-  return { start, skip, result, scoreboard, setSpeed, init, openTime, replaySub };
+  return { start, skip, skipTo6, result, scoreboard, setSpeed, init, openTime, replaySub };
 })();

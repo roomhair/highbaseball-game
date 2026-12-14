@@ -760,6 +760,12 @@ const Sim = (() => {
         if (ctl.A) ctl.A.autoPilot = true;
         if (ctl.H) ctl.H.autoPilot = true;
       },
+      /** 「6回まで」のスキップが終わったとき。人が操っている側を、また人の采配に戻す */
+      manual() {
+        ctl.auto = false;
+        if (ctl.A) ctl.A.autoPilot = false;
+        if (ctl.H) ctl.H.autoPilot = false;
+      },
       /** 守っている側の投手を代える。side は 'away' か 'home' */
       changePitcher(side, pid) {
         const S = side === 'home' ? ctl.H : ctl.A;
