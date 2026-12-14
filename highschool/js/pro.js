@@ -671,9 +671,26 @@ const Pro = (() => {
     }
     /* ④ 引退 */
     const retired = [];
+    /* チームができる前の年は、試合が無いので出番も無い。その年は数えず、引退も年齢（41歳）だけにする
+       （以前は、チームができる前の「出番の無い年」も数えていて、チームができた途中の若い選手が引退していた） */
     mine.forEach((x) => {
       if (x.status === '引退' || draftCal(x) >= year) return;
-      const age = ageIn(x, year), n = year - draftCal(x);
+      const age = ageIn(x, year);
+      if (!report.formed) {
+        if (age >= 41) { x.status = '引退'; x.retireYear = year; retired.push(x.player.name); }
+        return;
+      }
+      /* 前の版のデータ：数え方を直したので、実際にチームで戦った年から数え直す */
+      if (x.teamYears == null) {
+        const ts = x.seasons.filter((t) => !t.old && t.y < year);
+        x.teamYears = ts.length;
+        let idle = 0;
+        for (let k = ts.length - 1; k >= 0 && !(ts[k].g > 0); k--) idle++;
+        x.idle = idle;
+      }
+      /* チームで戦った年数（チームができる前の年・以前の版の記録は数えない） */
+      x.teamYears += 1;
+      const n = x.teamYears;
       if (x.status === '育成') {
         if (n >= 4) { x.status = '引退'; x.retireYear = year; retired.push(x.player.name); }
         return;

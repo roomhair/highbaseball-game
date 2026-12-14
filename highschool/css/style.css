@@ -2624,3 +2624,37 @@ td p, td li, th p, th li { text-wrap: wrap; }
 .pyr-tm.is-us { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
 .pyr-champ .pyr-tm.is-win::after { content: ''; }
 .pyr-champ { margin: 6px 0 0; font-size: 13px; font-weight: 800; color: #b5651d; }
+
+/* ===== プロチームの一覧・選手（打つだけ高校野球と同じ並び） ===== */
+.pyear-pill {
+  min-width: 4.2em; padding: 3px 10px; border-radius: 999px; cursor: pointer;
+  font: 800 13px var(--font-num); color: #8a5a00;
+  border: 2px solid var(--yel-edge); background: linear-gradient(180deg, #fffbe6, var(--yel-hi)); box-shadow: 0 2px 0 var(--yel-edge);
+}
+.pro__years td { vertical-align: middle; }
+.pro__win { color: #b5651d; }
+.pro__rk { color: var(--ink-mute); }
+.pro__roster td, .pro__roster th { font-size: 12.5px; padding: 6px 5px; }
+.pro__roster .pname { font-size: 13.5px; font-weight: 800; }
+.pro__sub { margin-left: 4px; font-size: 10.5px; color: var(--ink-faint); }
+.pro__ptitle small { margin-left: 8px; font-size: 13px; color: var(--ink-mute); font-weight: 700; }
+.pro__apt { margin: 6px 0 10px; }
+.pro__aptt { width: 100%; font-size: 12px; font-weight: 700; color: var(--ink-mute); }
+.pab-wrap { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 6px 0 12px; }
+@media (min-width: 720px) { .pab-wrap { grid-template-columns: 1fr 1fr; } }
+.pab-box { padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg-2); }
+.pab-box h5 { margin: 0 0 6px; font-size: 13px; color: var(--brand); }
+.pab-box h5::before { content: '◆ '; color: #c9302c; }
+.pab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+.pab__top { display: flex; align-items: baseline; gap: 6px; }
+.pab__l { flex: 1; font-size: 12px; font-weight: 700; color: var(--ink-mute); }
+.pab__v { font-family: var(--font-num); font-size: 15px; color: var(--ink); }
+.pab__d { font-style: normal; font-family: var(--font-num); font-size: 11.5px; font-weight: 800; }
+.pab__d.is-up { color: var(--good, #2e7d32); }
+.pab__d.is-down { color: #c9302c; }
+.pab__bar { display: block; height: 6px; margin-top: 3px; border-radius: 3px; background: var(--panel); overflow: hidden; border: 1px solid var(--line); }
+.pab__bar i { display: block; height: 100%; background: linear-gradient(90deg, #2e9d5a, #47b874); }
+.pab-pitches { margin: 8px 0 0; }
+.pro__roster th small { font-weight: 400; font-size: 10px; }
+.pro__roster td:last-child { white-space: normal; }
+.pro__roster .nw { white-space: nowrap; }

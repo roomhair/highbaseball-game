@@ -1215,19 +1215,11 @@ const UI = (() => {
     const ss = x.seasons || [];
     const status = x.status === '引退' ? (x.retireYear ? x.retireYear + '年限りで引退' : '引退') : (x.status === '育成' ? '育成選手' : '現役');
     const head = '<h4 class="sub">プロでの成績<span class="sub__note">' + first + '年が1年目　' + esc(status) + '</span></h4>';
-    /* いまのプロでの能力 */
-    const a = x.ab || {};
-    const ab = isPit
-      ? '<p class="pro__ab">球速 <b>' + a.velo + 'km/h</b>　制球 ' + rankNum(a.control) + '　スタミナ ' + rankNum(a.stamina) +
-        '<br>' + (a.pitches || []).map((q) => esc(q.name) + ' ' + q.level).join('　') + '</p>'
-      : '<p class="pro__ab">ミート ' + rankNum(a.meet) + '　パワー ' + rankNum(a.power) + '　走力 ' + rankNum(a.speed) +
-        '<br>肩力 ' + rankNum(a.arm) + '　守備 ' + rankNum(a.field) + '　捕球 ' + rankNum(a.catch) + '　弾道 ' + a.traj + '</p>';
-    const abLine = '<p class="tiny">プロでの能力（' + (x.status === '引退' ? '引退時' : 'いま') + '）</p>' + ab;
     if (!ss.length) {
       const note = ctx && ctx.formed === false
         ? '野手が' + Pro.MIN_BAT + '人以上・投手が' + Pro.MIN_PIT + '人以上そろって、チームができると、成績がつきます。'
         : 'まだプロでの試合に出ていません。毎年、秋の大会が終わると1年ぶん進みます。';
-      return head + abLine + '<p class="note">' + note + '</p>';
+      return head + '<p class="note">' + note + '</p>';
     }
     const titles = Pro.titlesOf(x);
     const titleLine = '<p class="pro__titles"><b>個人タイトル</b>　' +
@@ -1238,7 +1230,7 @@ const UI = (() => {
     if (ss.some((s) => s.old)) tot.old = true;
     const total = '<tr class="pro__total"><th scope="row">通算</th><td></td>' + td(Pro.mainRole(x) || '') + (isPit ? pitCells(tot) : batCells(tot)) + '<td></td></tr>';
     const oldNote = ss.some((s) => s.old) ? '<p class="tiny">「出場」が ― の年は、チームができる前の記録です。</p>' : '';
-    return head + titleLine + abLine + '<div class="protable-wrap"><table class="protable"><thead><tr><th>年</th><th>年齢</th><th>出場</th>' +
+    return head + titleLine + '<div class="protable-wrap"><table class="protable"><thead><tr><th>年</th><th>年齢</th><th>出場</th>' +
       th(isPit ? PIT_HEAD : BAT_HEAD) + '<th class="l">タイトル</th></tr></thead><tbody>' + rows + total + '</tbody></table></div>' + oldNote +
       '<p class="tiny">「出場」は打順と守備位置（例：3遊＝3番・遊撃、控＝控え）、投手は先発・抑え・中継ぎ。毎年、秋の大会が終わると1年ぶん増えます。</p>';
   }
@@ -1282,57 +1274,79 @@ const UI = (() => {
       if (Pro.isPit(x)) { const t = Pro.pitTotals(ss), e = Pro.eraOf(t); return '　' + t.w + '勝' + t.l + '敗' + (t.sv ? t.sv + 'S' : '') + (e == null ? '' : '　防御率' + e.toFixed(2)); }
       const t = Pro.batTotals(ss), c = Pro.batCalc(t); return c.has ? '　打率' + Pro.f3(c.avg) + '　' + t.hr + '本' : '';
     };
-    const statusMark = (x) => (x.status === '引退' ? '<span class="pro__st is-ret">引退</span>' : (x.status === '育成' ? '<span class="pro__st">育成</span>' : ''));
+    /* ---------- プロチームの画面（打つだけ高校野球と同じ並び） ---------- */
+    const draftShort = (x) => (x.round === 6 ? '育成' : String(x.text || '').replace('ドラフト', ''));
+    const ageNow = (x) => (x.status === '引退' && x.retireYear ? Pro.ageIn(x, x.retireYear) : proAge(x));
+    const roleOf = (x) => (Pro.isPit(x) ? (Pro.mainRole(x) || '投') : posShort(x.player.pos));
+    const ROLE_ORDER = ['先発', '抑え', '中継ぎ', '救援', '投'];
+    const sorter = (a, b) => {
+      if (Pro.isPit(a) !== Pro.isPit(b)) return Pro.isPit(a) ? 1 : -1;
+      const ka = Pro.isPit(a) ? ROLE_ORDER.indexOf(roleOf(a)) : posIdx(a), kb = Pro.isPit(b) ? ROLE_ORDER.indexOf(roleOf(b)) : posIdx(b);
+      return (ka - kb) || (a.year - b.year) || (a.round - b.round);
+    };
+    const proLine = (x) => {
+      const ss = x.seasons || [];
+      if (Pro.isPit(x)) {
+        const t = Pro.pitTotals(ss), e = Pro.eraOf(t);
+        if (!t.g) return '－';
+        return '<span class="nw">' + (t.sv >= t.w && t.sv > 0 ? t.sv + 'S' : t.w + '勝' + t.l + '敗') + '</span> <span class="nw">防' + (e == null ? '-' : e.toFixed(2)) + '</span>';
+      }
+      const t = Pro.batTotals(ss), c = Pro.batCalc(t);
+      return c.has ? '<span class="nw">' + Pro.f3(c.avg) + '</span> <span class="nw">' + t.hr + '本</span>' : '－';
+    };
     let all = [];
-    const row = (x) => {
-      const i = all.indexOf(x);
-      return '<li class="proslist__row"><button type="button" class="linkbtn pname" data-i="' + i + '">' + esc(x.player.name) + '</button>' +
-        '<span class="proslist__meta">' + (Pro.isPit(x) ? '投手' : posName(x.player.pos)) + '　' + handMark(x.player) + '　' + proAge(x) + '歳' + statusMark(x) + '</span>' +
-        '<em class="retire__draft">' + esc(x.text) + '</em>' +
-        '<span class="proslist__sub">' + esc(x.school || '') + '　' + draftYear(x) + totalLine(x) + '</span></li>';
+    const rosterTable = (ttl, list, pit) => {
+      if (!list.length) return '';
+      return '<h4 class="sub">' + ttl + '（' + list.length + '人）</h4><div class="protable-wrap"><table class="protable pro__roster"><thead><tr>' +
+        '<th class="l">選手名</th><th>' + (pit ? '役割' : '守') + '</th><th>年齢</th><th class="l">指名</th><th class="l">プロ通算' + (pit ? '' : '<small>（打率・本塁打）</small>') + '</th></tr></thead><tbody>' +
+        list.slice().sort(sorter).map((x) => {
+          const i = all.indexOf(x);
+          return '<tr><td class="l"><button type="button" class="linkbtn pname" data-i="' + i + '">' + esc(x.player.name) + '</button>' +
+            (x.player.genius ? '<span class="gen-mark">★</span>' : '') +
+            (x.promotedYear ? '<span class="pro__sub">支配下' + x.promotedYear + '</span>' : '') + '</td>' +
+            td(roleOf(x)) + td(ageNow(x)) + '<td class="l">' + esc(draftShort(x)) + '</td><td class="l">' + proLine(x) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
     };
 
     const showTop = (restore) => {
       closeModal.back = null;
       let h = '<h3 class="modal__title">プロチーム</h3>';
       if (L) {
-        h += '<dl class="kv pro__kv"><dt>チーム</dt><dd><b>' + esc(L.us) + '</b>（' + esc(Pro.lgName(L, 0)) + '）</dd>' +
-          '<dt>選手</dt><dd>現役 野手' + nb + '人・投手' + np + '人' +
-          (mine.some((x) => x.status === '育成') ? '／育成' + mine.filter((x) => x.status === '育成').length + '人' : '') +
-          (mine.some((x) => x.status === '引退') ? '／引退' + mine.filter((x) => x.status === '引退').length + '人' : '') + '</dd>';
-        if (formed) {
-          const pens = L.hist.filter((y) => y.pennant).length, ch = L.hist.filter((y) => y.champion).length;
-          const tn = L.hist.reduce((a, y) => a + y.titles.length, 0);
-          h += '<dt>通算</dt><dd>' + L.hist.length + '年　リーグ優勝' + pens + '回　日本一' + ch + '回　タイトル' + tn + '個</dd>';
-        }
-        h += '</dl>';
-        if (!formed) {
-          h += '<p class="note">現役の野手が' + Pro.MIN_BAT + '人以上・投手が' + Pro.MIN_PIT + '人以上そろうと、チームができて、2リーグ・12球団で143試合のシーズンを戦います（いま 野手' + nb + '/' + Pro.MIN_BAT + '・投手' + np + '/' + Pro.MIN_PIT + '）。' +
-            'シーズンは、毎年の秋の大会が終わったときに進みます。投手が6人のときは全員が先発で毎試合完投し、7人目からは抑え・中継ぎが加わります。</p>';
-        } else {
-          h += '<h4 class="sub">年度別成績<span class="sub__note">年を押すと、順位表と選手の成績</span></h4><div class="protable-wrap"><table class="protable pro__years"><thead><tr><th>年</th><th>勝</th><th>敗</th><th>勝率</th><th class="l">順位・結果</th><th>タイトル</th></tr></thead><tbody>' +
-            L.hist.slice().reverse().map((y) => '<tr' + (y.champion ? ' class="is-champ"' : '') + '><th scope="row"><button type="button" class="linkbtn pyear" data-y="' + y.year + '">' + y.year + '</button></th>' +
-              td(y.w) + td(y.l) + td(Pro.f3(y.w / (y.w + y.l))) + '<td class="l">' + (y.pennant ? '<b>優勝</b>' : y.rank + '位') + '　' + esc(y.champion ? '日本一' : y.post.replace('クライマックスシリーズ・ファースト', 'CS1st').replace('クライマックスシリーズ・ファイナル', 'CSファイナル').replace('ステージ', '')) + '</td>' +
-              td(y.titles.length ? y.titles.length + '個' : '') + '</tr>').join('') + '</tbody></table></div>';
-        }
-        h += '<details class="pro__rename"><summary>チーム名・リーグ名を変える</summary>' +
+        h += '<details class="pro__rename"><summary>✎ チーム名・リーグ名を設定する</summary>' +
           '<label class="field"><span class="field__label">チーム名</span><input type="text" class="field__input" id="pro-us" maxlength="12" value="' + esc(L.us) + '"></label>' +
           '<label class="field"><span class="field__label">自チームのリーグ</span><input type="text" class="field__input" id="pro-lg0" maxlength="12" value="' + esc(Pro.lgName(L, 0)) + '"></label>' +
           '<label class="field"><span class="field__label">もう一方のリーグ</span><input type="text" class="field__input" id="pro-lg1" maxlength="12" value="' + esc(Pro.lgName(L, 1)) + '"></label>' +
           '<button type="button" class="btn" id="pro-rename">変更する</button> <span class="tiny" id="pro-rename-msg"></span></details>';
+        const nIk = mine.filter((x) => x.status === '育成').length, nRet = mine.filter((x) => x.status === '引退').length;
+        h += '<dl class="kv pro__kv"><dt>チーム名</dt><dd>' + esc(L.us) + '</dd>' +
+          '<dt>所属リーグ</dt><dd>' + esc(Pro.lgName(L, 0)) + '（6チーム）</dd>' +
+          '<dt>選手</dt><dd>現役 ' + act.length + '人（野手' + nb + '・投手' + np + '）' + (nIk ? '／育成 ' + nIk + '人' : '') + (nRet ? '／引退 ' + nRet + '人' : '') + '</dd>';
+        if (formed) {
+          const pens = L.hist.filter((y) => y.pennant).length, ch = L.hist.filter((y) => y.champion).length;
+          const tn = L.hist.reduce((a, y) => a + y.titles.length, 0);
+          h += '<dt>通算</dt><dd>' + L.hist.length + '年　優勝 ' + pens + '回　日本一 ' + ch + '回　タイトル ' + tn + '個</dd>';
+        }
+        h += '</dl>';
+        if (!formed) {
+          h += '<p class="note">卒業生が、野手' + Pro.MIN_BAT + '人以上・投手' + Pro.MIN_PIT + '人以上プロ入りして（いま現役 野手' + nb + '人・投手' + np + '人）チームが作れるようになると、143試合のシーズンが始まります。' +
+            'そろうまでは、プロでの成績は表示されません。投手が6人のときは全員が先発で毎試合完投し、7人目からは抑え・中継ぎが加わります。</p>';
+        } else {
+          h += '<h4 class="sub">年度別成績</h4><div class="protable-wrap"><table class="protable pro__years"><thead><tr><th>年</th><th>勝</th><th>敗</th><th>勝率</th><th class="l">結果</th></tr></thead><tbody>' +
+            L.hist.slice().reverse().map((y) => '<tr' + (y.champion ? ' class="is-champ"' : '') + '><td><button type="button" class="pyear-pill pyear" data-y="' + y.year + '">' + y.year + '</button></td>' +
+              td(y.w) + td(y.l) + td(Pro.f3(y.w / (y.w + y.l))) + '<td class="l">' + (y.pennant ? '<b class="pro__win">優勝</b> ' : '<span class="pro__rk">' + y.rank + '位</span> ') +
+              esc(y.champion ? '日本一' : y.post.replace('クライマックスシリーズ・ファースト', 'CS1st').replace('クライマックスシリーズ・ファイナル', 'CSファイナル').replace('ステージ', '')) + '</td></tr>').join('') +
+            '</tbody></table></div>';
+        }
       }
-      const sorted = sortList(mine), sortedO = sortList(others);
-      all = sorted.concat(sortedO);
-      h += '<h4 class="sub">プロ入りした選手（' + list.length + '人）</h4>' +
-        (list.length > 1 ? '<label class="proslist__sort">並び順　<select id="pl-sort">' +
-          PRO_SORTS.map((o) => '<option value="' + o[0] + '"' + (o[0] === proSortKey ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>' : '');
+      const ret = mine.filter((x) => x.status === '引退'), ik = mine.filter((x) => x.status === '育成');
+      const actB = act.filter((x) => !Pro.isPit(x)), actP = act.filter(Pro.isPit);
+      all = mine.concat(others);
+      h += rosterTable('現役の野手', actB, false) + rosterTable('現役の投手', actP, true) + rosterTable('育成選手', ik, false) +
+        rosterTable('引退した選手', ret, false) + rosterTable('以前のゲームでプロ入りした選手', others, false);
       if (!list.length) h += '<p class="note">まだプロ入りした選手はいません。引退する3年生が、ドラフトで指名されると、ここに入ります。</p>';
-      if (sorted.length) h += '<ul class="proslist">' + sorted.map(row).join('') + '</ul>';
-      if (sortedO.length) h += '<h4 class="sub">以前のゲームでプロ入りした選手</h4><ul class="proslist">' + sortedO.map(row).join('') + '</ul>';
+      h += '<p class="tiny">選手名を押すと、個人の詳細を表示します。年を押すと、その年の順位表と選手の成績を表示します。他球団の成績は、チームの強さの目安から作っています。引退した選手の年齢は、引退したときの年齢です。</p>';
       html('modal-body', h);
       const body = el('modal-body');
-      const sel = body.querySelector('#pl-sort');
-      if (sel) sel.addEventListener('change', () => { proSortKey = sel.value; showTop(false); });
       body.querySelectorAll('.pname').forEach((b) => b.addEventListener('click', () => { keep(); showPlayer(all[+b.dataset.i]); }));
       body.querySelectorAll('.pyear').forEach((b) => b.addEventListener('click', () => { keep(); showYear(+b.dataset.y); }));
       const rb = body.querySelector('#pro-rename');
@@ -1346,13 +1360,55 @@ const UI = (() => {
       const pn = panel(); if (pn) pn.scrollTop = restore ? topPos : 0;
     };
 
+    /* 能力の欄（バーつき）。base を渡すと、そこからの増減も出す */
+    const abBar = (label, v, base, max, unit, min) => {
+      const lo = min || 0, w = Math.max(0, Math.min(100, (v - lo) / ((max || 100) - lo) * 100));
+      const d = base == null ? 0 : v - base;
+      const r = unit ? '' : '<span class="rank rank-' + rankOf(v) + '">' + rankOf(v) + '</span>';
+      return '<div class="pab"><div class="pab__top"><span class="pab__l">' + label + '</span>' + r + '<b class="pab__v">' + v + (unit || '') + '</b>' +
+        (d ? '<span class="pab__d ' + (d > 0 ? 'is-up' : 'is-down') + '">' + (d > 0 ? '+' : '−') + Math.abs(d) + '</span>' : '') + '</div>' +
+        '<i class="pab__bar"><i style="width:' + w + '%"></i></i></div>';
+    };
+    const abBlock = (a, base) => {
+      if (a.velo != null) {
+        const pbase = base ? Object.fromEntries((base.pitches || []).map((q) => [q.name, q.level])) : {};
+        return '<div class="pab-grid">' + abBar('球速', a.velo, base && base.velo, 165, 'km/h', 110) + abBar('制球', a.control, base && base.control) + abBar('スタミナ', a.stamina, base && base.stamina) + '</div>' +
+          '<p class="pab-pitches">' + (a.pitches || []).map((q) => {
+            const b = pbase[q.name], d = b == null ? null : q.level - b;
+            return '<span class="pyr-chip">' + esc(q.name) + ' <b>' + q.level + '</b>' + (b == null && base ? '<em class="pab__d is-up">新</em>' : (d ? '<em class="pab__d ' + (d > 0 ? 'is-up' : 'is-down') + '">' + (d > 0 ? '+' : '−') + Math.abs(d) + '</em>' : '')) + '</span>';
+          }).join('') + '</p>';
+      }
+      return '<div class="pab-grid"><div class="pab"><div class="pab__top"><span class="pab__l">弾道</span>' + trajIcon(a.traj) + (base && a.traj !== base.traj ? '<span class="pab__d ' + (a.traj > base.traj ? 'is-up' : 'is-down') + '">' + (a.traj > base.traj ? '+' : '−') + Math.abs(a.traj - base.traj) + '</span>' : '') + '</div></div>' +
+        [['ミート', 'meet'], ['パワー', 'power'], ['走力', 'speed'], ['肩力', 'arm'], ['守備力', 'field'], ['捕球', 'catch']].map((k) => abBar(k[0], a[k[1]], base && base[k[1]])).join('') + '</div>';
+    };
+
     const showPlayer = (x, back) => {
       Body.ensure(x.player);
+      const p = x.player, isPit = Pro.isPit(x);
+      const base = Pro._entryAbility(p);
+      const role = Pro.mainRole(x);
+      const status = x.status === '引退' ? '引退' : (x.status === '育成' ? '育成' : '現役');
+      const ss = x.seasons || [];
+      const hs = (p.hl || []).filter((h) => !/打数0安打$/.test(h.line)).sort((a, b) => b.score - a.score).slice(0, 3);
+      const team = L && x.gid === gid ? esc(L.us) + '（' + esc(Pro.lgName(L, 0)) + '）' : '―';
       html('modal-body',
-        '<p class="proslist__tag"><em class="retire__draft">' + esc(x.text) + '</em>　' + esc(x.school || '') + '　' + draftYear(x) + '</p>' +
-        playerDetail(x.player, { rename: false, age: proAge(x) }) + proSection(x, { formed }) +
-        '<div class="actions actions--modal"><button type="button" class="btn" id="pl-back">戻る</button></div>');
-      wireBodyLog(el('modal-body'), x.player);
+        '<h3 class="modal__title pro__ptitle">' + esc(p.name) + (p.genius ? '<span class="gen-mark">★</span>' : '') + '<small>' + status + '</small></h3>' +
+        '<dl class="kv pro__kv">' +
+          '<dt>出身高校</dt><dd>' + esc(x.school || '') + '（' + Pro.draftCal(x) + '年卒）</dd>' +
+          '<dt>守備位置</dt><dd>' + (isPit ? '投手' : posName(p.pos)) + '　' + handMark(p) + '</dd>' +
+          '<dt>年齢</dt><dd>' + (x.status === '引退' ? '引退時 ' : '') + ageNow(x) + '歳</dd>' +
+          (p.ht ? '<dt>身長・体重</dt><dd>' + Math.round(p.ht) + 'cm　' + Math.round(p.wt) + 'kg</dd>' : '') +
+          (role ? '<dt>主な出場</dt><dd>' + esc(role) + '<span class="tiny">（通算でいちばん多く出場）</span></dd>' : '') +
+          '<dt>ドラフト</dt><dd>' + Pro.draftCal(x) + '年 ' + esc(x.text || '') + (x.promotedYear ? '（' + x.promotedYear + '年に支配下登録）' : '') + '</dd>' +
+          '<dt>所属</dt><dd>' + team + (x.status === '引退' && x.retireYear ? '　' + x.retireYear + '年に引退' : '') + '</dd>' +
+        '</dl>' +
+        (!isPit ? '<div class="aptrow pro__apt"><span class="pro__aptt">守備適性</span>' + FIELD_POSITIONS.map((k) => '<span class="apt"><i>' + posShort(k) + '</i>' + aptSpan((x.ab.apt || p.apt || {})[k]) + '</span>').join('') + '</div>' : '') +
+        '<div class="pab-wrap"><div class="pab-box"><h5>プロ入り時の能力</h5>' + abBlock(base) + '</div>' +
+        '<div class="pab-box"><h5>' + (x.status === '引退' ? '引退時の能力' : '現在の能力') + '</h5>' + abBlock(x.ab, base) + '</div></div>' +
+        '<h4 class="sub">高校通算成績<span class="sub__note">練習試合を含む</span></h4>' + (isPit ? careerPitLine(p.career) : careerBatLine(p.career)) +
+        (hs.length ? '<h4 class="sub">活躍シーン</h4><ol class="hllist">' + hs.map((h) => '<li><span class="hl__where">' + esc(h.where) + '</span><span class="hl__line">' + esc(h.line) + '</span></li>').join('') + '</ol>' : '') +
+        proSection(x, { formed }) +
+        '<div class="actions actions--modal"><button type="button" class="btn" id="pl-back">一覧に戻る</button></div>');
       const go = back || (() => showTop(true));
       el('modal-body').querySelector('#pl-back').addEventListener('click', go);
       closeModal.back = go;
