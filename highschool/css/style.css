@@ -2564,8 +2564,8 @@ td p, td li, th p, th li { text-wrap: wrap; }
   .poachsteps li span { white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; font-size: 11px; line-height: 1.25; }
 }
 
-/* 試合の速さの並び：「6回まで」を足しても、スマホの幅で1行に収まるように詰める */
-@media (max-width: 439px) {
+/* 試合の速さの並び：「6回まで」を足しても、スマホの幅（いちばん大きい iPhone の 440px も）で1行に収まるように詰める */
+@media (max-width: 479px) {
   #game-speed { gap: 4px; }
   #game-speed .btn--time { padding: 2px 8px; letter-spacing: 0; }
   #game-speed .speedbtn { padding: 2px 6px; }
