@@ -29,7 +29,7 @@ await page.addInitScript(() => { const s = document.createElement('style'); s.te
 await page.goto(pathToFileURL(www).href);
 await page.waitForTimeout(600);
 
-const want = { 'screen-pick': '02-pick', 'screen-ready': '03-ready', 'screen-training': '04-training', 'screen-month': '05-month', 'screen-game': '06-game', 'screen-result': '07-result' };
+const want = { 'screen-pick': '02-pick', 'screen-ready': '03-ready', 'screen-training': '04-training', 'screen-month': '05-month', 'screen-game': '06-game', 'screen-result': '07-result', 'screen-poach': '08-poach', 'screen-growth': '09-growth' };
 const got = new Set();
 const shot = async (name) => { await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(500); await page.screenshot({ path: path.join(out, name + '.png') }); console.log('撮りました: ' + name); };
 const active = () => page.evaluate(() => { const a = document.querySelector('.screen.is-active'); return a ? a.id : ''; });
