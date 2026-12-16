@@ -25,7 +25,7 @@ TestFlight での確認が終わってから、上から順に。迷ったら、
 * `APP-STORE-LISTING.md` の「回答の下書き」の表どおり（トラッキング「はい」の項目あり）
 
 ## 4. バージョン 1.0 のページ（提出準備中）
-* スクリーンショット（6.9 インチ）：`docs/ios/store/` の 01〜08（説明の文字入り。元の画面は docs/ios/screenshots/。作り直しは node app/scripts/make-screenshots.mjs → node app/scripts/make-store-images.mjs）
+* スクリーンショット（6.9 インチ）：`docs/ios/store/` の 01〜09（説明の文字入り。元の画面は docs/ios/screenshots/。作り直しは node app/scripts/make-screenshots.mjs → node app/scripts/make-store-images.mjs）
 * プロモーション用テキスト・概要・キーワード：`APP-STORE-LISTING.md` からコピー
 * サポート URL：`https://roomhaird.com/contact.html`
 * マーケティング URL：`https://roomhaird.com/highschool/`（**必ず入れる**。AdMob が app-ads.txt を確認するため）
