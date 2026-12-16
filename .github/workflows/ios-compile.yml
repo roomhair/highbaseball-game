@@ -4,10 +4,11 @@
 name: iOS compile check
 
 on:
+  # Mac の実行時間を節約するため、アプリ側（app/）を変えたときだけ走らせる。
+  # ゲーム本体（highschool/）はウェブの中身なので、ここでの確認は要らない（TestFlight のビルドで確かめる）
   push:
     paths:
       - 'app/**'
-      - 'highschool/**'
       - '.github/workflows/ios-compile.yml'
   workflow_dispatch:
 
