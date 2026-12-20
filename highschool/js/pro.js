@@ -209,6 +209,52 @@ const Pro = (() => {
     return true;
   }
 
+  /**
+   * 以前のゲーム（いまとは別の gid）でプロ入りした選手を、いまのゲームのプロチームに加える。
+   * どのゲームも年は同じ西暦（START_YEAR）から始まるので、ふつうはそのまま続きになる
+   * （いまの年まで、次のシーズンの前に能力がまとめて進む）。
+   * 以前のゲームの方が先の年まで進んでいた選手は、記録の年をその分だけ前にずらして、
+   * いまの年のシーズンから続きとして戦わせる（年齢・在籍年数・成績の並びは変わらない）。
+   * 選手の id がいまのゲームの選手と重なるときは、別の id にする（タイトルの記録や、二重登録の判定がずれないように）。
+   * 返り値：1人でも加えたら true
+   */
+  function adopt(state, list) {
+    const gid = state && state.gid;
+    if (gid == null || !Array.isArray(list)) return false;
+    const nowCal = Body.START_YEAR + state.year - 1;
+    const ids = new Set(list.filter((x) => x && x.player && x.gid === gid).map((x) => x.player.id));
+    let changed = false;
+    list.forEach((x) => {
+      if (!x || !x.player || x.gid === gid) return;
+      ensure(x, gid);
+      if (x.gid === gid) { changed = true; ids.add(x.player.id); return; }
+      const lastS = (x.seasons || []).reduce((m, r) => Math.max(m, r.y || 0), 0);
+      const last = Math.max(x.devYear || draftCal(x), lastS, x.retireYear || 0, x.promotedYear || 0, draftCal(x));
+      const d = last >= nowCal ? (nowCal - 1) - last : 0;
+      if (d) {
+        x.year += d;
+        if (x.devYear != null) x.devYear += d;
+        if (x.retireYear != null) x.retireYear += d;
+        if (x.promotedYear != null) x.promotedYear += d;
+        if (x.lastReveal != null) x.lastReveal += d;
+        (x.seasons || []).forEach((r) => { if (r.y != null) r.y += d; });
+      }
+      /* 年齢の表示は lastReveal（ゲームの年）から。いまの年のシーズンはまだなので、その前の年まで */
+      if (x.year <= state.year - 1) x.lastReveal = Math.max(x.lastReveal || x.year, state.year - 1);
+      if (ids.has(x.player.id)) {
+        let k = 2, nid;
+        do { nid = x.player.id + '_' + k++; } while (ids.has(nid));
+        x.player.id = nid;
+      }
+      ids.add(x.player.id);
+      x.fromGid = x.gid;
+      x.gid = gid;
+      x.joinedYear = nowCal;
+      changed = true;
+    });
+    return changed;
+  }
+
   /** 指名の直後に呼ぶ */
   function attach(rec) {
     rec.v = 2;
@@ -600,6 +646,7 @@ const Pro = (() => {
   function runSeason(state, list) {
     const gid = state.gid, gameYear = state.year, year = Body.START_YEAR + gameYear - 1;
     list.forEach((x) => { ensure(x, gid); });
+    adopt(state, list);               // 以前のゲームでプロ入りした選手も、このチームに加える
     const mine = list.filter((x) => x.v === 2 && x.gid === gid);
     mine.forEach((x) => { if (x.year < gameYear) x.lastReveal = gameYear; });
     const L = league(state);
@@ -761,7 +808,7 @@ const Pro = (() => {
 
   return {
     TEAM_G, MIN_BAT, MIN_PIT,
-    ensure, attach, runSeason, league, lgName, rename, counts, rosterOf, teamNameOf,
+    ensure, attach, adopt, runSeason, league, lgName, rename, counts, rosterOf, teamNameOf,
     isPit, draftCal, ageIn, birthOf, batVal, pitVal, valOf,
     batTotals, pitTotals, batCalc, eraOf, whipOf, wrcPlus, warOf, titlesOf, mainRole, roleText, f3,
     _develop: develop, _pitchSeason: pitchSeason, _buildStaff: buildStaff, _entryAbility: entryAbility,

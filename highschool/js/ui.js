@@ -1242,6 +1242,8 @@ const UI = (() => {
     const st = state && (state.team || state.mode === 'soccer') && state.gid ? state : null;
     const gid = st ? st.gid : null;
     list.forEach((x) => Pro.ensure(x, gid));
+    /* 以前のゲームでプロ入りした選手も、いまのゲームのプロチームに加える（加えたら保存しておく） */
+    if (st && Pro.adopt(st, list)) Storage.savePros(list);
     const L = st ? Pro.league(st) : null;
     const nowYear = st ? Body.START_YEAR + st.year - 1 : 0;
     const mine = list.filter((x) => gid != null && x.gid === gid);
