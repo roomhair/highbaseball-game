@@ -14,7 +14,7 @@
 
 (function () {
   /* ★ App Store 公開後に、正式なURLを入れる。例: 'https://apps.apple.com/jp/app/id0000000000' */
-  var APP_STORE_URL = '';
+  var APP_STORE_URL = 'https://apps.apple.com/jp/app/id6841415099';
 
   if (!/^https:\/\/apps\.apple\.com\//.test(APP_STORE_URL)) return;            // 未設定・形が違うなら、何もしない
   if (window.Capacitor || document.documentElement.classList.contains('is-app')) return;
