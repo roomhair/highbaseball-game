@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>データの引き継ぎ方法｜ブラウザ版とiPhoneアプリ版｜部屋</title>
+<meta name="description" content="強奪高校野球のデータを、ブラウザ版からiPhoneアプリ版へ（またはその逆へ）移す方法です。引き継ぎコードを書き出して、もう一方で読み込むだけ。アカウント登録は要りません。">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://roomhaird.com/highschool/guide/transfer/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="部屋">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="データの引き継ぎ方法｜ブラウザ版とiPhoneアプリ版">
+<meta property="og:description" content="強奪高校野球のデータを、ブラウザ版からiPhoneアプリ版へ（またはその逆へ）移す方法です。引き継ぎコードを書き出して、もう一方で読み込むだけ。アカウント登録は要りません。">
+<meta property="og:url" content="https://roomhaird.com/highschool/guide/transfer/">
+<meta property="og:image" content="https://roomhaird.com/highschool/ogp-v4.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "データの引き継ぎ方法｜ブラウザ版とiPhoneアプリ版",
+      "description": "強奪高校野球のデータを、ブラウザ版からiPhoneアプリ版へ（またはその逆へ）移す方法です。引き継ぎコードを書き出して、もう一方で読み込むだけ。アカウント登録は要りません。",
+      "inLanguage": "ja",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "author": { "@type": "Person", "name": "部屋の運営者" },
+      "publisher": { "@type": "Organization", "name": "部屋", "url": "https://roomhaird.com/" },
+      "about": { "@type": "VideoGame", "name": "強奪高校野球", "url": "https://roomhaird.com/highschool/" },
+      "mainEntityOfPage": "https://roomhaird.com/highschool/guide/transfer/",
+      "isPartOf": { "@type": "WebSite", "name": "部屋", "url": "https://roomhaird.com/" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "部屋", "item": "https://roomhaird.com/" },
+        { "@type": "ListItem", "position": 2, "name": "強奪高校野球", "item": "https://roomhaird.com/highschool/" },
+        { "@type": "ListItem", "position": 3, "name": "遊び方・ルール解説", "item": "https://roomhaird.com/highschool/guide/" },
+        { "@type": "ListItem", "position": 4, "name": "データの引き継ぎ方法", "item": "https://roomhaird.com/highschool/guide/transfer/" }
+      ]
+    }
+  ]
+}
+</script>
+<script>
+(function () {
+  try {
+    var k = localStorage.getItem('npbquiz.theme');
+    document.documentElement.dataset.theme =
+      k || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>⚾</text></svg>">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1646091398696967"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="appbar">
+  <a class="appbar__home" href="../../../">← 部屋</a>
+  <a class="appbar__title" href="../../">強奪高校野球</a>
+  <button type="button" class="appbar__icon" id="theme-toggle" aria-label="配色を切り替える">◐</button>
+</header>
+
+<main class="container guide">
+  <p class="tiny"><a href="../../../">部屋</a> ＞ <a href="../../">強奪高校野球</a> ＞ <a href="../">遊び方・ルール解説</a> ＞ データの引き継ぎ方法</p>
+  <h1 class="section-title">データの引き継ぎ方法｜ブラウザ版とiPhoneアプリ版</h1>
+  <section class="about guide__sec guide__intro">
+  <p>強奪高校野球は、ブラウザ版と<a href="https://apps.apple.com/jp/app/id6841415099" rel="noopener">iPhoneアプリ版（App Store）</a>で遊べます。2つは<b>保存の場所が別々</b>なので、そのままでは続きを遊べません。「引き継ぎコード」を使うと、ブラウザ版のデータをアプリ版へ（アプリ版からブラウザ版へも）移せます。アカウント登録やサーバーは要りません。</p>
+  </section>
+  <section class="about guide__sec guide__article">
+<h2 class="about__title">1. 元のほうで、引き継ぎコードを書き出す</h2>
+<ol>
+<li>今まで遊んでいたほう（例：ブラウザ版）で、強奪高校野球のトップ画面を開きます。</li>
+<li>データ1〜3の下にある<b>「データの引き継ぎ（ブラウザ版⇔アプリ版・バックアップ）」</b>を押します。</li>
+<li>「書き出すデータ」で、移したいデータ（データ1〜3）を選びます。</li>
+<li><b>「引き継ぎコードを作る」</b>を押すと、「HSB1.」で始まる長い文字が出ます。</li>
+<li><b>「コードをコピー」</b>を押します。念のため、メモアプリなどに貼って残しておくと安心です。</li>
+</ol>
+<h2 class="about__title">2. 移す先で、引き継ぎコードを読み込む</h2>
+<ol>
+<li>移す先（例：iPhoneアプリ版）で、トップ画面の<b>「データの引き継ぎ」</b>を押します。</li>
+<li>「引き継ぎコード（貼り付け）」の欄に、コピーしたコードを貼り付けます。</li>
+<li>「読み込み先」で、入れたいデータ（データ1〜3）を選びます。</li>
+<li><b>「読み込む」</b>を押します。「データ◯に読み込みました」と出たら完了です。そのデータで、続きから遊べます。</li>
+</ol>
+<h2 class="about__title">気をつけること</h2>
+<ul>
+<li><b>読み込み先にデータがあると、上書きされます。</b>上書きの前に確認が出ます。残したいデータがあるときは、空いているデータを選んでください。</li>
+<li>同じ学校は、1つの端末で1つのデータにしか入れられません。また、移す先に同じ学校の<b>もっと先まで進んだデータ</b>があるときは、古い時点に戻らないように、読み込めません。</li>
+<li>書き出しても、元のデータは消えません。移したあとも、元のほうでそのまま遊べます（2つは別々に進みます）。</li>
+<li>コードには、そのデータの進み具合と、プロ入りした卒業生の記録が入っています。</li>
+<li>コードは、コピーの途中で切れると読み込めません。うまくいかないときは、もう一度「コードをコピー」からやり直してください。</li>
+<li>アプリを消す前や、機種変更の前に書き出しておくと、バックアップにもなります。</li>
+</ul>
+<h2 class="about__title">iPhoneアプリ版</h2>
+<p>アプリ版は、iPhone（iOS）だけです。ホーム画面からすぐに遊べます。</p>
+<p><a href="https://apps.apple.com/jp/app/id6841415099" rel="noopener">App Storeで「強奪高校野球」を見る</a></p>
+</section>
+  <section class="about guide__sec">
+  <h2 class="about__title">ほかの攻略ガイド</h2>
+  <ul>
+<li><a href="../">遊び方・ルール解説（まずはここから）</a></li>
+<li><a href="../start/">最初の1年の進め方</a></li>
+<li><a href="../changelog/">強奪高校野球の更新履歴</a></li>
+  </ul>
+  <p><a href="../../">ゲームを始める（強奪高校野球）</a>　<a href="../../../">← 部屋トップにもどる</a></p>
+  </section>
+</main>
+<footer class="site-footer">
+  <nav class="footer-nav">
+    <a href="../../">強奪高校野球</a>
+    <a href="../../../team/">野球チームメーカー</a>
+    <a href="../../../column/">コラム</a>
+    <a href="../../../about.html">運営者情報</a>
+    <a href="../../../privacy.html">プライバシーポリシー</a>
+    <a href="../../../contact.html">お問い合わせ</a>
+  </nav>
+  <p class="footer-note">実在の大会・学校・選手とは関係のない架空のシミュレーションです。</p>
+</footer>
+<script src="../../../js/theme.js"></script>
+</body>
+</html>
