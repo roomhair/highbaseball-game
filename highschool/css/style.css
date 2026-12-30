@@ -2667,3 +2667,4 @@ td p, td li, th p, th li { text-wrap: wrap; }
 .app-promo { margin: 8px 0 10px; padding: 10px 12px; border: 1px solid var(--line, #cfd6dd); border-radius: 10px; background: color-mix(in srgb, var(--panel, #fff) 88%, var(--brand, #2459bd) 12%); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .app-promo__text { margin: 0; font-size: 12.5px; line-height: 1.6; }
 .app-promo__actions { display: flex; gap: 6px; }
+.app-promo .btn { text-decoration: none; }
